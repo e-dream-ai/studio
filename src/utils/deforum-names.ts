@@ -10,7 +10,9 @@ const FALLBACK = "Dream";
  */
 export const promptWords = (text: string) => {
   const loraWords = new Set(
-    [...text.matchAll(/<lora:([^:>]+)[^>]*>/gi)].flatMap((m) => words(m[1])),
+    [...text.matchAll(/<lora:([^:>]+)[^>]*>/gi)].flatMap((m) =>
+      words(m[1] ?? ""),
+    ),
   );
   const plain = text.replace(/<[^>]*>/g, " ").replace(/`[^`]*`/g, " ");
   return words(plain).filter((w) => !loraWords.has(w));
@@ -56,9 +58,10 @@ export const withClipNames = (clips: DeforumClip[]): DeforumClip[] => {
   const names = deforumClipNames(clips);
   let changed = false;
   const next = clips.map((clip, i) => {
-    if (clip.name === names[i]) return clip;
+    const name = names[i];
+    if (name === undefined || clip.name === name) return clip;
     changed = true;
-    return { ...clip, name: names[i] };
+    return { ...clip, name };
   });
   return changed ? next : clips;
 };

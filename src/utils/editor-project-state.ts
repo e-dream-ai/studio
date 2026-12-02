@@ -134,12 +134,15 @@ export const fromPersistedFlowState = (
   // A looped flow has one more transition, from the last frame back to the
   // first. Same rule as the store's buildFramesWithLoop.
   const frameIds = referenceFrames.map((frame) => frame.id);
-  if (rest.loop === true && frameIds.length >= 2) frameIds.push(frameIds[0]);
+  const firstFrameId = frameIds[0];
+  if (rest.loop === true && firstFrameId !== undefined && frameIds.length >= 2)
+    frameIds.push(firstFrameId);
 
   const ordered: FlowTransition[] = [];
   for (let i = 0; i < frameIds.length - 1; i += 1) {
     const fromFrameId = frameIds[i];
     const toFrameId = frameIds[i + 1];
+    if (fromFrameId === undefined || toFrameId === undefined) continue;
     const stored = transitions[transitionKey(fromFrameId, toFrameId)];
 
     if (stored) {

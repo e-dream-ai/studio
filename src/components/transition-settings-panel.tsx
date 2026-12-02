@@ -121,11 +121,9 @@ export function TransitionSettingsPanel({
 
   const isPerTransition = selectedIndices.length > 0;
   const selectionCount = selectedIndices.length;
-  const primaryIndex = isPerTransition
-    ? selectedIndices[selectedIndices.length - 1]
-    : null;
+  const primaryIndex = isPerTransition ? selectedIndices.at(-1) ?? null : null;
   const selectedTransition =
-    primaryIndex !== null ? transitions[primaryIndex] : null;
+    primaryIndex !== null ? transitions[primaryIndex] ?? null : null;
 
   const current = selectedTransition?.settings ?? DEFAULT_TRANSITION_SETTINGS;
   const currentPrompt = current.prompt;
@@ -192,16 +190,18 @@ export function TransitionSettingsPanel({
     for (const pack of ACTION_PRESETS) {
       if (pack.model !== currentModel && pack.model !== "all") continue;
       for (const action of pack.actions) {
-        if (!action.highNoiseLoras?.length) continue;
-        const path = action.highNoiseLoras[0].path;
+        const { highNoiseLoras } = action;
+        const firstLora = highNoiseLoras?.[0];
+        if (!highNoiseLoras || !firstLora) continue;
+        const path = firstLora.path;
         if (seen.has(path)) continue;
         seen.add(path);
         // Derive a short label from the action's prompt (first clause before comma)
-        const label = action.prompt.split(",")[0].trim();
+        const label = action.prompt.split(",")[0]?.trim() ?? "";
         options.push({
           label,
           key: path,
-          highNoiseLoras: action.highNoiseLoras,
+          highNoiseLoras,
           lowNoiseLoras: action.lowNoiseLoras ?? [],
         });
       }

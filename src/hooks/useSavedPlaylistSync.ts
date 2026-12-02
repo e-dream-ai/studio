@@ -68,7 +68,7 @@ export function useSavedPlaylistSync(enabled = true) {
         staleTime: 0,
       });
 
-    (async () => {
+    void (async () => {
       try {
         let items = await fetchItems();
         const itemByUuid = () =>
@@ -120,10 +120,10 @@ export function useSavedPlaylistSync(enabled = true) {
           const slots = flowItems.map((it) => it.order).sort((a, b) => a - b);
           const order = flowItems.map((it, i) => ({
             id: it.id,
-            order: slots[i],
+            order: slots[i] ?? it.order,
           }));
           const needsReorder = order.some(
-            (o, i) => flowItems[i].order !== o.order,
+            (o, i) => flowItems[i]?.order !== o.order,
           );
           if (needsReorder) {
             try {

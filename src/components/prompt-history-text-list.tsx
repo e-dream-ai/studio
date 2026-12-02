@@ -1,4 +1,5 @@
-import React, { memo, useMemo } from "react";
+import type React from "react";
+import { memo, useMemo } from "react";
 import moment from "moment";
 import { FORMAT } from "@infinidream/shared/constants/moment.constants";
 import type { PromptHistoryEntry } from "../utils/prompt-history";
@@ -87,7 +88,7 @@ const PromptHistoryTextListComponent: React.FC<Props> = ({
         {entries.map((entry, index) => (
           <HistoryItem
             key={entry.uuid}
-            $linkedBelow={marked[index].linkedBelow}
+            $linkedBelow={marked[index]?.linkedBelow}
           >
             <HistoryRow type="button" onClick={() => onOpen(entry.uuid)}>
               <HistoryThumb
@@ -104,7 +105,7 @@ const PromptHistoryTextListComponent: React.FC<Props> = ({
                   )}
                 </HistoryMeta>
                 <HistoryPrompt>
-                  {marked[index].segments.map((segment, i) => (
+                  {marked[index]?.segments.map((segment, i) => (
                     <Segment key={i} segment={segment} />
                   ))}
                 </HistoryPrompt>

@@ -9,7 +9,7 @@ import {
 } from "@infinidream/shared/api/editor-project/mutation/useUpdateEditorProject";
 import { isProjectLocked } from "@infinidream/shared/api/editor-project/editor-project-lock";
 import { buildStudioProjectPath } from "@infinidream/shared/constants/routes.constants";
-import {
+import type {
   EditorProject,
   EditorProjectPlaylistRef,
   EditorProjectState,
@@ -131,7 +131,9 @@ export const useEditorProjectSync = (
       markHydrated(project.uuid);
       setProjectName(project.name);
       setStatus("saved");
-      navigate(buildStudioProjectPath(mode, project.uuid), { replace: true });
+      void navigate(buildStudioProjectPath(mode, project.uuid), {
+        replace: true,
+      });
       return project.uuid;
     } catch (error) {
       Bugsnag.notify(error as Error);
@@ -265,7 +267,9 @@ export const useEditorProjectSync = (
       setProjectName(project.name);
       setConflict(null);
       setStatus("saved");
-      navigate(buildStudioProjectPath(mode, project.uuid), { replace: true });
+      void navigate(buildStudioProjectPath(mode, project.uuid), {
+        replace: true,
+      });
     } catch (error) {
       Bugsnag.notify(error as Error);
       setStatus("error");

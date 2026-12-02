@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { useStudioStore } from "@/stores/studio.store";
 import type { StudioTab } from "@infinidream/shared/types/studio.types";
 import { TabBar, Tab } from "./studio-tabs.styled";

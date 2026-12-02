@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { ToastRow, UndoButton } from "./archive-undo-toast.styled";
 
 type Props = {

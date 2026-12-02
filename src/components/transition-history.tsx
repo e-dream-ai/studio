@@ -41,7 +41,8 @@ export function TransitionHistory() {
 
   // Restoring a take rewrites one position's settings, so it only makes sense
   // against a single transition. With several selected there is no "this one".
-  const index = selectedIndices.length === 1 ? selectedIndices[0] : null;
+  const index =
+    selectedIndices.length === 1 ? selectedIndices[0] ?? null : null;
   const transition = index === null ? undefined : transitions[index];
 
   const entries = useMemo(

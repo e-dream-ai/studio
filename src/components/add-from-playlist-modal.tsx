@@ -1,5 +1,6 @@
 import { DreamProgressOverlay } from "@infinidream/shared/components/dream-progress/dream-progress";
-import React, { useState, useMemo, useCallback } from "react";
+import type React from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useStudioStore } from "@/stores/studio.store";
 import type { StudioImage } from "@infinidream/shared/types/studio.types";
 import { useUserPlaylists } from "../hooks/useUserPlaylists";

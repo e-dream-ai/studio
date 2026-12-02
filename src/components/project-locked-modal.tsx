@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { ProjectDialog } from "./project-dialog";
 import { Actions, Button, Text, Title } from "./project-dialog.styled";
 

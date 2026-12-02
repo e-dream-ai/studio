@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useCallback } from "react";
+import type React from "react";
+import { useState, useMemo, useCallback } from "react";
 import moment from "moment";
 import type { Dream } from "@infinidream/shared/types/dream.types";
 import { useMyImageDreams } from "@infinidream/shared/api/dream/query/useMyImageDreams";

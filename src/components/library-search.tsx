@@ -1,4 +1,5 @@
-import React, { useRef } from "react";
+import type React from "react";
+import { useRef } from "react";
 import { Search, X } from "lucide-react";
 import { SearchInput } from "./select-modal.styled";
 import {

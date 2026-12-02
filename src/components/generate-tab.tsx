@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStudioStore } from "@/stores/studio.store";
 import { useBatchSubmit } from "../hooks/useBatchSubmit";
 import {
@@ -240,7 +241,7 @@ export const GenerateTab: React.FC = () => {
               type="button"
               onClick={() => {
                 if (guardOverBudget()) return;
-                submit();
+                void submit();
               }}
               disabled={isSubmitting || newCombos.length === 0 || overBudget}
             >
@@ -340,7 +341,7 @@ export const GenerateTab: React.FC = () => {
         <ActionDialog
           action={openAction}
           index={openActionIndex + 1}
-          heading={headings[openActionIndex]}
+          heading={headings[openActionIndex] ?? ""}
           clipCount={clipCounts.get(openAction.id) ?? 0}
           onClose={() => setOpenActionId(null)}
           onCheckColumn={() => {

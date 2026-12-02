@@ -35,7 +35,7 @@ const buildLoraOptionsForModel = (model: VideoModel): LoraOption[] => {
       seen.add(path);
       options.push({
         key: path,
-        label: action.loraLabel ?? action.prompt.split(",")[0].trim(),
+        label: action.loraLabel ?? action.prompt.split(",")[0]?.trim() ?? "",
         highNoiseLoras: action.highNoiseLoras ?? [],
         lowNoiseLoras: action.lowNoiseLoras ?? [],
         cameraMove: action.cameraMove,

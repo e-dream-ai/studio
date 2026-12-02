@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from "react";
+import type React from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { useEditorProjects } from "@infinidream/shared/api/editor-project/query/useEditorProjects";
@@ -230,7 +231,9 @@ export const StudioProjectsPage: React.FC = () => {
           }}
           onUnarchiveAndOpen={() => {
             unarchive(selected.uuid);
-            navigate(buildStudioProjectPath(selected.editorId, selected.uuid));
+            void navigate(
+              buildStudioProjectPath(selected.editorId, selected.uuid),
+            );
           }}
         />
       ) : null}

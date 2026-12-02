@@ -66,7 +66,7 @@ export function DeforumClipHistory() {
       [section.visible, shownUuids],
     ),
   );
-  const segmentFor = (uuid: string) =>
+  const segmentFor = (uuid: string | undefined) =>
     uuid ? segments.find((s) => s.key === uuid) : undefined;
 
   // Tracked by clip, so the dialog closes by itself once its clip is back.

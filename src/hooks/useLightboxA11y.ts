@@ -61,13 +61,13 @@ export function useLightboxA11y<T extends HTMLElement>(onClose: () => void) {
       const focusable = Array.from(
         container.querySelectorAll<HTMLElement>(FOCUSABLE),
       );
-      if (focusable.length === 0) {
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (!first || !last) {
         e.preventDefault();
         container.focus();
         return;
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
       const active = document.activeElement;
       if (e.shiftKey && (active === first || !container.contains(active))) {
         e.preventDefault();

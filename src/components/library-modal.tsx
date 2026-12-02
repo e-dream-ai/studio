@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { createPortal } from "react-dom";
 import { useLightboxA11y } from "../hooks/useLightboxA11y";
 import {

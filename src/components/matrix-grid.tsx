@@ -369,7 +369,7 @@ export function MatrixGrid({
                 key={action.id}
                 action={action}
                 number={i + 1}
-                heading={headings[i]}
+                heading={headings[i] ?? ""}
                 lit={hoverCell?.actionId === action.id}
                 onOpen={onOpenAction}
               />

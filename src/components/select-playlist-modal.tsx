@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { useCallback, useMemo, useState } from "react";
 import { usePlaylistMetadata } from "../hooks/usePlaylistMetadata";
 import { useLightboxA11y } from "../hooks/useLightboxA11y";
 import {

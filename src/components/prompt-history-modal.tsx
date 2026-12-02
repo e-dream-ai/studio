@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import type React from "react";
+import { useMemo, useState } from "react";
 import { useStudioStore } from "@/stores/studio.store";
 import { useModels } from "@infinidream/shared/api/model/query/useModels";
 import { usePromptHistory } from "@infinidream/shared/api/user/query/usePromptHistory";

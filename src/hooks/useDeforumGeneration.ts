@@ -61,7 +61,8 @@ export function useDeforumGeneration() {
         let cursor = 0;
         const worker = async () => {
           while (cursor < targets.length) {
-            await renderClip(targets[cursor++], kind);
+            const target = targets[cursor++];
+            if (target) await renderClip(target, kind);
           }
         };
         await Promise.all(

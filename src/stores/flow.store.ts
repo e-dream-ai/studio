@@ -17,8 +17,8 @@ export function buildFramesWithLoop(
   referenceFrames: FlowReferenceFrame[],
   loop: boolean,
 ): FlowReferenceFrame[] {
-  if (!loop || referenceFrames.length < 2) return referenceFrames;
   const first = referenceFrames[0];
+  if (!loop || !first || referenceFrames.length < 2) return referenceFrames;
   return [
     ...referenceFrames,
     {
@@ -177,6 +177,7 @@ function deriveTransitions(
   for (let i = 0; i < referenceFramesWithLoop.length - 1; i++) {
     const from = referenceFramesWithLoop[i];
     const to = referenceFramesWithLoop[i + 1];
+    if (!from || !to) continue;
     // Use real frame IDs — map __loop__ back to the first frame's ID
     const fromId =
       from.id === LOOP_FRAME_ID
@@ -428,7 +429,8 @@ export const useFlowStore = create<FlowStoreState>()((set, get) => ({
       if (current === -1) return { frameLightboxId: null };
       const next = stepLightboxIndex(current, delta, s.referenceFrames.length);
       return {
-        frameLightboxId: next === null ? null : s.referenceFrames[next].id,
+        frameLightboxId:
+          next === null ? null : s.referenceFrames[next]?.id ?? null,
       };
     }),
 

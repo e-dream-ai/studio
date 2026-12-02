@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import type React from "react";
+import { useEffect, useRef } from "react";
 import { Overlay, Panel } from "./project-dialog.styled";
 
 const FOCUSABLE = [
@@ -33,10 +34,10 @@ export const ProjectDialog: React.FC<Props> = ({ labelledBy, children }) => {
       if (event.key !== "Tab") return;
 
       const items = focusable();
-      if (!items.length) return;
-
       const first = items[0];
-      const last = items[items.length - 1];
+      const last = items.at(-1);
+      if (!first || !last) return;
+
       const active = document.activeElement;
 
       if (event.shiftKey && (active === first || !panel.contains(active))) {

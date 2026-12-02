@@ -1,4 +1,5 @@
-import React, { memo } from "react";
+import type React from "react";
+import { memo } from "react";
 import { mediaAspectRatio } from "../utils/media-aspect-ratio";
 import { CARD_THUMB, sizedImageUrl } from "../utils/sized-image";
 import { Card, CardImg, CardName } from "./select-image-dream-modal.styled";

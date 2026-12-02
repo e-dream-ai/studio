@@ -1,4 +1,5 @@
-import React, { useId } from "react";
+import type React from "react";
+import { useId } from "react";
 import { Text, Title } from "./project-dialog.styled";
 import { Screen, Wrapper } from "./studio-message.styled";
 

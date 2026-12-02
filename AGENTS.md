@@ -67,7 +67,10 @@ tests/                        # All tests, in the same folders as the code they 
 ```
 
 - **Path alias:** `@/*` maps to `src/*`.
-- **pnpm settings** (dependency overrides, peer dependency rules, which packages may run install scripts) are in `pnpm-workspace.yaml`, not in `package.json`.
+- **pnpm settings** (dependency overrides, the trust policy, peer dependency rules, the release-age exemption for `@infinidream/shared`) are in `pnpm-workspace.yaml`, not in `package.json`. pnpm waits a day before it installs a newly published version of any other package. `trustPolicy: no-downgrade` refuses a version published with weaker provenance than an earlier version of the same package; `trustPolicyExclude` lists the exceptions that were checked by hand. Each override only raises the versions of one package that have a security advisory; `pnpm audit --fix` adds them.
+- **Node:** `devEngines.runtime` in `package.json` makes pnpm download Node 26 and run the scripts with it, whatever Node is installed. The lockfile holds the exact version. npm and `npx` do not download it and stop with `EBADDEVENGINES` on any other Node version, so run tools with `pnpm exec <tool>`; the commit hook does.
+- **Vite:** `vite.config.ts` resolves the `@/` alias with `resolve.tsconfigPaths`. `legacy.inconsistentCjsInterop` is on because `@infinidream/shared` 0.2.0 default-imports `react-ga4` and `@ramonak/react-progress-bar` in a way Vite 8 only resolves with it; remove it once studio uses a later version of the package.
+- **Source maps:** a Cloudflare Pages build (`CF_PAGES=1`) that has `VITE_BUGSNAG_API_KEY` builds hidden source maps, uploads them to Bugsnag with the BugSnag CLI (`pnpm dlx`, the commit as app version) and deletes them from `dist`, so they are never served. Any other build makes no source maps. A failed upload prints a warning and does not fail the build.
 - **Tests:** they live in `tests/`, never next to the code. The test for `src/utils/image-names.ts` is `tests/utils/image-names.test.ts`. Tests import and mock the code with the `@/` alias. `pnpm type-check` does not cover them.
 - **Routes:** studio lives at the root of its host. `/` is the projects page, `/:editorId` a new project and `/:editorId/:projectUuid` an open one. The paths come from `STUDIO_ROUTES`, `buildStudioEditorPath` and `buildStudioProjectPath` in `@infinidream/shared/constants/routes.constants`.
 - **Sign-in:** studio has no sign-in pages. `StudioGuard` (`src/routes/studio-guard.tsx`) sends a logged-out visitor to the main app's `/signin?returnTo=<studio URL>` and a non-creator to the main app's home. The main app sends the user back after login. If studio is still logged out right after coming back, it shows a sign-in prompt and does not redirect again (`src/routes/main-app.ts`).
@@ -104,7 +107,8 @@ API hooks, auth, socket, providers, UI components, styles and translations. Its 
 - **401 handling:** the package's `useHttpInterceptors` logs the user out on any 401; studio's `onUnauthorized` then sends them to the main app's sign-in.
 - **Zod 4:** pass a message as the second argument or as `error`; `required_error` and `invalid_type_error` are silently ignored.
 - **Toasts:** `react-toastify` 11 injects its own stylesheet; do not import its CSS.
-- **Code style:** Prettier with 2-space indent, semicolons and double quotes. Unused variables are an error.
+- **Code style:** Prettier with 2-space indent, semicolons and double quotes. Unused variables are an error. In `src` two type-aware rules also run: `no-floating-promises` (await a promise, or mark it with `void` when it is not awaited on purpose) and `no-misused-promises`.
+- **TypeScript**: `verbatimModuleSyntax` (a type-only import must use `import type`), `erasableSyntaxOnly` (no enums, namespaces or constructor parameter properties) and `noUncheckedIndexedAccess` (`list[i]` and `record[key]` are `T | undefined`; narrow them, do not use `!`).
 
 ## Environment variables
 
@@ -127,6 +131,8 @@ All browser-accessible variables use the `VITE_` prefix. Locally they come from 
 ## Deployment
 
 Cloudflare Pages, one project per environment, each building this repo with `pnpm build` and serving `dist`. Pages serves `index.html` for every path that is not a file, as long as the build has no top-level `404.html`, so there is no `_redirects` file. Build settings and variables live in the Cloudflare dashboard.
+
+`public/_headers` sets the response headers Pages sends: the app may not be shown inside a frame (`frame-ancestors`), plus `nosniff`, a referrer policy and a permissions policy that turns off camera, microphone and location. The content security policy in it is report-only: the browser logs what it would block in the console and blocks nothing. When the app starts loading scripts, styles, fonts or frames from a new origin, add the origin there.
 
 ## Local development with the rest of the stack
 
