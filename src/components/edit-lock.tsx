@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { useStudioEditLock } from "../hooks/useStudioEditLock";
 import {
   ALLOW_SELECTOR,

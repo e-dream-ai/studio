@@ -6,9 +6,10 @@ import {
 import { axiosClient } from "@infinidream/shared/client/axios.client";
 import { JSON_HEADERS } from "@infinidream/shared/constants/auth.constants";
 import useAuth from "@infinidream/shared/hooks/useAuth";
-import { ApiResponse } from "@infinidream/shared/types/api.types";
-import { Dream, DreamMediaType } from "@infinidream/shared/types/dream.types";
-import { PlaylistItem } from "@infinidream/shared/types/playlist.types";
+import type { ApiResponse } from "@infinidream/shared/types/api.types";
+import type { Dream } from "@infinidream/shared/types/dream.types";
+import { DreamMediaType } from "@infinidream/shared/types/dream.types";
+import type { PlaylistItem } from "@infinidream/shared/types/playlist.types";
 
 export const PLAYLIST_IMAGE_DREAMS_QUERY_KEY = "studioPlaylistImageDreams";
 

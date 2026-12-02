@@ -21,8 +21,9 @@ export const clampSizeToAllowed = (
   currentSize: string,
   sizes: readonly string[],
 ): string => {
-  if (sizes.length === 0) {
+  const [first] = sizes;
+  if (first === undefined) {
     return currentSize;
   }
-  return sizes.includes(currentSize) ? currentSize : sizes[0];
+  return sizes.includes(currentSize) ? currentSize : first;
 };

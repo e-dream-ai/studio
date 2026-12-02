@@ -1,5 +1,5 @@
 import { DreamCardProgress } from "@infinidream/shared/components/dream-progress/dream-progress";
-import React from "react";
+import type React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { AlertTriangle } from "lucide-react";

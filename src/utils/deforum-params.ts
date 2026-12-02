@@ -107,9 +107,11 @@ export const scaleSchedule = (
     keyed.map((e) => scaleFrame(e.frame, fromFrames, toFrames)),
     toFrames - 1,
   );
-  const scaled = new Map<ScheduleEntry, number>(
-    keyed.map((e, i) => [e, spread[i]]),
-  );
+  const scaled = new Map<ScheduleEntry, number>();
+  keyed.forEach((e, i) => {
+    const frame = spread[i];
+    if (frame !== undefined) scaled.set(e, frame);
+  });
   return entries
     .map((e) => {
       const frame = scaled.get(e);

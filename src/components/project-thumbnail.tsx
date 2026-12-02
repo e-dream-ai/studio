@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Film } from "lucide-react";
 import type { StudioMode } from "@infinidream/shared/types/flow.types";
 import { STUDIO_MODE_LABELS } from "@infinidream/shared/constants/studio-modes";

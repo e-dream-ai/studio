@@ -118,11 +118,9 @@ const remember = <T>(
   idOf: (item: T) => string,
 ): Removed<T>[] => {
   const index = list.findIndex((item) => idOf(item) === id);
-  if (index < 0) return removed;
-  return [
-    ...removed.filter((r) => idOf(r.item) !== id),
-    { item: list[index], index },
-  ];
+  const item = list[index];
+  if (index < 0 || item === undefined) return removed;
+  return [...removed.filter((r) => idOf(r.item) !== id), { item, index }];
 };
 
 const keepIfUnchanged = <T>(previous: T[], next: T[]) =>

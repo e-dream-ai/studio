@@ -39,7 +39,7 @@ export const useRemixEditorProject = (mode: StudioMode) => {
         if (!project) throw new Error("No project in create response");
 
         toast.success(`Remixed into ${project.name}`);
-        navigate(buildStudioProjectPath(mode, project.uuid));
+        void navigate(buildStudioProjectPath(mode, project.uuid));
       } catch (error) {
         Bugsnag.notify(error as Error);
         toast.error("Could not remix this project. Try again.");

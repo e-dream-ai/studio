@@ -1,4 +1,5 @@
-import React, { useId, useRef } from "react";
+import type React from "react";
+import { useId, useRef } from "react";
 import { ChevronDown, Copy, Eye, Loader2 } from "lucide-react";
 import { Avatar } from "@infinidream/shared/components/avatar/avatar";
 import { ROUTES } from "@infinidream/shared/constants/routes.constants";

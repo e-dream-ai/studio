@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { generateCloudflareImageURL } from "@infinidream/shared/utils/image-handler";
 import {
   PlaylistCardInfo,

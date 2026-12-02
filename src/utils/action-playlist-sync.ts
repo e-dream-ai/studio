@@ -81,8 +81,11 @@ export const planPlaylistOrder = (
     .map((uuid) => byUuid.get(uuid))
     .filter((item): item is PlaylistItem => Boolean(item));
   const slots = clips.map((item) => item.order).sort((a, b) => a - b);
-  const moves = clips.flatMap((item, i) =>
-    item.order === slots[i] ? [] : [{ id: item.id, order: slots[i] }],
-  );
+  const moves = clips.flatMap((item, i) => {
+    const order = slots[i];
+    return order === undefined || item.order === order
+      ? []
+      : [{ id: item.id, order }];
+  });
   return moves.length ? moves : null;
 };

@@ -268,6 +268,7 @@ export const useDeforumStore = create<DeforumStoreState>()((set) => ({
       if (from === -1 || to < 0 || to >= s.clips.length) return s;
       const clips = [...s.clips];
       const [clip] = clips.splice(from, 1);
+      if (!clip) return s;
       clips.splice(to, 0, clip);
       return { clips: withClipNames(clips) };
     }),
@@ -336,7 +337,7 @@ export const useDeforumStore = create<DeforumStoreState>()((set) => ({
       const clips = mapRenders(s.clips, dreamUuid, update);
       const removedClips = mapRemoved(
         s.removedClips,
-        (clip) => mapRenders([clip], dreamUuid, update)[0],
+        (clip) => mapRenders([clip], dreamUuid, update)[0] ?? clip,
       );
       return clips === s.clips && removedClips === s.removedClips
         ? s

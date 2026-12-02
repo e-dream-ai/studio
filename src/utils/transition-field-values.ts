@@ -46,8 +46,9 @@ export function selectionHasMismatch(
   transitions: readonly FlowTransition[],
   field: TransitionField,
 ): boolean {
-  if (transitions.length < 2) return false;
-  const first = fieldComparisonKey(transitions[0].settings[field]);
+  const [head] = transitions;
+  if (!head || transitions.length < 2) return false;
+  const first = fieldComparisonKey(head.settings[field]);
   return transitions.some(
     (transition) => fieldComparisonKey(transition.settings[field]) !== first,
   );

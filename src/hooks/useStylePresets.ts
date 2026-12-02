@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AxiosError } from "axios";
+import type { AxiosError } from "axios";
 import { axiosClient } from "@infinidream/shared/client/axios.client";
 import { JSON_HEADERS } from "@infinidream/shared/constants/auth.constants";
 import useAuth from "@infinidream/shared/hooks/useAuth";
-import { ApiResponse } from "@infinidream/shared/types/api.types";
+import type { ApiResponse } from "@infinidream/shared/types/api.types";
 import type { StylePreset } from "@infinidream/shared/types/style-preset.types";
 import type { ImageModel } from "@infinidream/shared/types/studio.types";
 

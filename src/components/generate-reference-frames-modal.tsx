@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { useCallback, useMemo, useState } from "react";
 import { History, Palette } from "lucide-react";
 import { axiosClient } from "@infinidream/shared/client/axios.client";
 import { useStudioStore } from "@/stores/studio.store";

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { EditorProjectSummary } from "@infinidream/shared/types/editor-project.types";
 import { useLightboxA11y } from "../hooks/useLightboxA11y";
 import { STUDIO_MODE_LABELS } from "@infinidream/shared/constants/studio-modes";

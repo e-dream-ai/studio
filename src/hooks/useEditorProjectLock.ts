@@ -6,10 +6,10 @@ import {
   JOIN_EDITOR_PROJECT_EVENT,
   LEAVE_EDITOR_PROJECT_EVENT,
 } from "@infinidream/shared/constants/remote-control.constants";
+import type { EditorProjectLockState } from "@infinidream/shared/api/editor-project/editor-project-lock";
 import {
   claimEditorProjectLock,
   EDITOR_SESSION_ID,
-  EditorProjectLockState,
   isProjectLocked,
   LOCK_HEARTBEAT_MS,
   releaseEditorProjectLock,

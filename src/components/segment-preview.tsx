@@ -163,6 +163,7 @@ export function SegmentPreview({
 
   const showNav = segmentCount > 1;
   const targetSegment = segments[targetIndex];
+  if (!targetSegment) return null;
   const targetRatio = measuredRatios[targetSegment.key] ?? targetSegment.ratio;
 
   return (

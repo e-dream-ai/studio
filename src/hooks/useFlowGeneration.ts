@@ -27,7 +27,7 @@ async function runWithConcurrency(
   const worker = async () => {
     while (cursor < targets.length) {
       const next = targets[cursor++];
-      await run(next.index, next.transition);
+      if (next) await run(next.index, next.transition);
     }
   };
   await Promise.all(

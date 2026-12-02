@@ -52,7 +52,7 @@ const toSegments = (
     new Set([0, prompt.length, ...added.flat(), ...removed.flat()]),
   ).sort((a, b) => a - b);
   return cuts.slice(0, -1).map((start, i) => {
-    const end = cuts[i + 1];
+    const end = cuts[i + 1] ?? prompt.length;
     return {
       text: prompt.slice(start, end),
       added: covers(added, start, end),
@@ -71,6 +71,7 @@ export const markPromptHistory = (
   for (let i = 0; i < prompts.length - 1; i += 1) {
     const above = prompts[i];
     const below = prompts[i + 1];
+    if (above === undefined || below === undefined) continue;
     if (above === below) {
       linkedBelow[i] = true;
       continue;
@@ -83,7 +84,7 @@ export const markPromptHistory = (
   }
 
   return prompts.map((prompt, i) => ({
-    segments: toSegments(prompt, added[i], removed[i]),
-    linkedBelow: linkedBelow[i],
+    segments: toSegments(prompt, added[i] ?? [], removed[i] ?? []),
+    linkedBelow: linkedBelow[i] ?? false,
   }));
 };

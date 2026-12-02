@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useState } from "react";
+import type React from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   DndContext,
   closestCenter,
@@ -158,6 +159,7 @@ export const ReferenceFrameStrip: React.FC<Props> = ({
 
       const newOrder = [...rawFrames];
       const [moved] = newOrder.splice(oldIndex, 1);
+      if (!moved) return;
       newOrder.splice(newIndex, 0, moved);
       reorderReferenceFrames(newOrder.map((frame) => frame.id));
     },
@@ -200,9 +202,7 @@ export const ReferenceFrameStrip: React.FC<Props> = ({
               }
               selectWhenAligned(
                 [...current, transitionIndex],
-                current.length > 0
-                  ? current[current.length - 1]
-                  : transitionIndex,
+                current.at(-1) ?? transitionIndex,
                 () => {
                   toggleTransitionSelection(transitionIndex);
                   playTransition(transitionIndex);
@@ -255,7 +255,7 @@ export const ReferenceFrameStrip: React.FC<Props> = ({
                     transitions.map((_, i) => i),
                     // Nothing selected yet, so nothing on screen to preserve:
                     // the first transition sets the value the rest take.
-                    current.length > 0 ? current[current.length - 1] : 0,
+                    current.at(-1) ?? 0,
                     selectAllTransitions,
                   );
                 }}

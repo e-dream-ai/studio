@@ -1,4 +1,5 @@
-import React, { useId } from "react";
+import type React from "react";
+import { useId } from "react";
 import {
   INTERPOLATION_FACTOR_OPTIONS,
   NO_OP_HINT,

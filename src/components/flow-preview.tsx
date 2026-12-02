@@ -22,9 +22,8 @@ export function FlowPreview() {
   // The dream of the last-clicked transition. Selecting a transition should
   // play it, so the preview follows this rather than only advancing on its own.
   const primaryDreamUuid = useFlowStore((s) => {
-    const selected = s.selectedTransitionIndices;
-    if (selected.length === 0) return undefined;
-    return s.transitions[selected[selected.length - 1]]?.dreamUuid;
+    const last = s.selectedTransitionIndices.at(-1);
+    return last === undefined ? undefined : s.transitions[last]?.dreamUuid;
   });
   const playRequest = useFlowStore((s) => s.previewPlayRequest);
 

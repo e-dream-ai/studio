@@ -1,4 +1,5 @@
-import React, { useState, useCallback, useRef } from "react";
+import type React from "react";
+import { useState, useCallback, useRef } from "react";
 import Bugsnag from "@bugsnag/js";
 import { v4 as uuidv4 } from "uuid";
 import { useFlowStore } from "@/stores/flow.store";

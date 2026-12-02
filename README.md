@@ -6,8 +6,8 @@ The code it has in common with the main app comes from [`@infinidream/shared`](h
 
 ## Requirements
 
-- Node 22 (see `.nvmrc`)
-- pnpm 10
+- Node 26 (see `.nvmrc`; pnpm also downloads it to run the scripts)
+- pnpm 12 (see `packageManager` in `package.json`)
 
 ## Run locally
 

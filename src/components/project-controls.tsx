@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Archive, Search, X } from "lucide-react";
 import type { StudioMode } from "@infinidream/shared/types/flow.types";
 import {

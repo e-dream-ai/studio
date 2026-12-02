@@ -1,4 +1,5 @@
-import React, { useDeferredValue, useMemo, useState } from "react";
+import type React from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { useStudioStore } from "@/stores/studio.store";
 import { useRecentItems } from "@infinidream/shared/api/user/query/useRecentItems";
 import { useTouchRecentItem } from "@infinidream/shared/api/user/mutation/useTouchRecentItem";

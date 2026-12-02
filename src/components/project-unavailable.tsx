@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { STUDIO_ROUTES } from "@infinidream/shared/constants/routes.constants";
 import { StudioMessage } from "./studio-message";
 import { BackLink } from "./studio-message.styled";

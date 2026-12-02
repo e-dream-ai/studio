@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { FlowReferenceFrame } from "@infinidream/shared/types/flow.types";
 import { useFlowStore } from "@/stores/flow.store";
 import { useReferenceFrameImage } from "../hooks/useReferenceFrameImage";
