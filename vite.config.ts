@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { createRequire } from "node:module";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type ConfigEnv } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -10,28 +9,6 @@ const MAIN_APP_DEV_ORIGIN = "http://localhost:5173";
 const originSchema = z
   .url({ protocol: /^https?$/ })
   .transform((value) => new URL(value).origin);
-
-const SHARED_PACKAGE = "@infinidream/shared";
-const UNBUNDLED_DEPS = ["@jsquash/webp"];
-
-const sharedManifest = z
-  .object({
-    dependencies: z.record(z.string(), z.string()),
-    peerDependencies: z.record(z.string(), z.string()),
-  })
-  .parse(createRequire(import.meta.url)(`${SHARED_PACKAGE}/package.json`));
-
-const sharedOptimizeDeps = {
-  exclude: [SHARED_PACKAGE, ...UNBUNDLED_DEPS],
-  include: [
-    ...Object.keys(sharedManifest.dependencies)
-      .filter(
-        (name) => !name.startsWith("@types/") && !UNBUNDLED_DEPS.includes(name),
-      )
-      .map((name) => `${SHARED_PACKAGE} > ${name}`),
-    ...Object.keys(sharedManifest.peerDependencies),
-  ],
-};
 
 const commitRef = () => {
   try {
@@ -66,7 +43,7 @@ export default defineConfig((env) => ({
   server: { host: true, port: 5174, strictPort: true },
   preview: { port: 4174, strictPort: true },
   worker: { format: "es" },
-  optimizeDeps: sharedOptimizeDeps,
+  optimizeDeps: { exclude: ["@jsquash/webp"] },
   plugins: [react(), tsconfigPaths()],
   define: {
     "import.meta.env.VITE_COMMIT_REF": JSON.stringify(commitRef()),
