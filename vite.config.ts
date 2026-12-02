@@ -43,7 +43,7 @@ export default defineConfig((env) => ({
   server: { host: true, port: 5174, strictPort: true },
   preview: { port: 4174, strictPort: true },
   worker: { format: "es" },
-  optimizeDeps: { exclude: ["@jsquash/webp", "@infinidream/shared"] },
+  optimizeDeps: { exclude: ["@jsquash/webp"] },
   plugins: [react(), tsconfigPaths()],
   define: {
     "import.meta.env.VITE_COMMIT_REF": JSON.stringify(commitRef()),
