@@ -210,8 +210,8 @@ importers:
         specifier: ^0.2.6
         version: 0.2.6(@fortawesome/fontawesome-svg-core@6.7.1)(react@19.3.1)
       '@infinidream/shared':
-        specifier: 0.2.1
-        version: 0.2.1(@bugsnag/core@8.6.0)(@bugsnag/js@8.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(debug@4.4.3)(i18next@27.2.10(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react-ga4@2.1.0)(react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-toastify@11.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(zod@4.6.7)
+        specifier: 0.2.2
+        version: 0.2.2(@bugsnag/core@8.6.0)(@bugsnag/js@8.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(debug@4.4.3)(i18next@27.2.10(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react-ga4@2.1.0)(react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-toastify@11.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(zod@4.6.7)
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -386,23 +386,23 @@ packages:
     resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
     engines: {node: '>=6.9.0'}
 
-  '@bugsnag/browser-performance@2.2.0':
-    resolution: {integrity: sha512-BScPfjlQ06d2y1caXsrbpSW1p4GU+CgM8j6YClgji5Y+5aapOgI18UrJh1XrJyk7tVfP6Hovp6SXmBfKLVNV3w==}
+  '@bugsnag/browser-performance@2.15.0':
+    resolution: {integrity: sha512-9wcyhuYWHKegCC/v3E0SyZ28lOOyt0zUpZYWaCGptr1etQS1jjmV1Pt+cLPAhvqTWju3/Mg8OeJ+A5fgnW4qzA==}
 
   '@bugsnag/browser@8.6.0':
     resolution: {integrity: sha512-7UGqTGnQqXUQ09gOlWbDTFUSbeLIIrP+hML3kTOq8Zdc8nP/iuOEflXGLV2TxWBWW8xIUPc928caFPr9EcaDuw==}
 
-  '@bugsnag/core-performance@2.2.0':
-    resolution: {integrity: sha512-Yb8n2oOzSQw/SqoWdDjpJB92ik6BlfNeRSl5lNEVGLJvwV7go2FIr1VvnQJEGiQWQzHtvkuCR4xRub+75a4HUg==}
+  '@bugsnag/core-performance@2.15.0':
+    resolution: {integrity: sha512-YljaoA6ZktR7Cvfm6+HnR3Ul4zmT9URdtfLoZ8aTWI6oDQI2+LL7VL1Zg2ZjczaUiGiMbRNM/z/90zYSe/TYiQ==}
 
   '@bugsnag/core@8.6.0':
     resolution: {integrity: sha512-94Jo443JegaiKV8z8NXMFdyTGubiUnwppWhq3kG2ldlYKtEvrmIaO5+JA58B6oveySvoRu3cCe2W9ysY7G7mDw==}
 
-  '@bugsnag/cuid@3.2.1':
-    resolution: {integrity: sha512-zpvN8xQ5rdRWakMd/BcVkdn2F8HKlDSbM3l7duueK590WmI1T0ObTLc1V/1e55r14WNjPd5AJTYX4yPEAFVi+Q==}
+  '@bugsnag/cuid@3.2.2':
+    resolution: {integrity: sha512-7onuYLTMqMmHE9BBPG0YER4nFsU1rB+me1/YIeMusqcLbVbKKuG9u9+BDVDpje5e0llkkrVNOKYwmzM9DRIo7A==}
 
-  '@bugsnag/delivery-fetch-performance@2.2.0':
-    resolution: {integrity: sha512-0cDe0LedVS1c9PoMe69CGljv6LSnlHn0jUZzA8+QCf3YyM6MwHNYLpSqO8DpknOtBGan4LxAwqW7arux4fEzRw==}
+  '@bugsnag/delivery-fetch-performance@2.15.0':
+    resolution: {integrity: sha512-r0UblsakJXx0q7nORCkDcH6pexQutwLIf4N1Czku5lB/StFawpTs2TEJIvEU+LCl2zrqdGwQtdxcVdsfXsl93w==}
 
   '@bugsnag/js@8.6.0':
     resolution: {integrity: sha512-U+ofNTTMA2Z6tCrOhK/QhHBhLoQHoalk8Y82WWc7FAcVSoJZYadND/QuXUriNRZpC4YgJ/s/AxPeQ2y+WvMxzw==}
@@ -410,16 +410,16 @@ packages:
   '@bugsnag/node@8.6.0':
     resolution: {integrity: sha512-O91sELo6zBjflVeP3roRC9l68iYaafVs5lz2N0FDkrT08mP2UljtNWpjjoR/0h1so5Ny1OxHgnZ1IrsXhz5SMQ==}
 
-  '@bugsnag/plugin-react@8.6.0':
-    resolution: {integrity: sha512-bJP2N5XZZb7Kzb7ZS60peTskWdSIC210w7ufPKyL/WYLFnF/BwC0VKt6BcxIOzCqdUBmPKGIdbRLInnStH3thQ==}
+  '@bugsnag/plugin-react@8.9.0':
+    resolution: {integrity: sha512-36vmZC4Wi+A53mEM25uFlKo/Khhk2qDVJfsmVtFkBnOr5AdKyr0VhqR0dSEaTaDtoZDtVpF60ux/ujahxVCxzQ==}
     peerDependencies:
       '@bugsnag/core': ^8.0.0
     peerDependenciesMeta:
       '@bugsnag/core':
         optional: true
 
-  '@bugsnag/request-tracker-performance@2.2.0':
-    resolution: {integrity: sha512-OVjjx64AUnzUmM1dkvb4lrP1hzxNPgnCUEZfYd3jMRiXtHh038Stf0igNCdy4zsCr2D5HvJEfF1cZ3BbkPff+w==}
+  '@bugsnag/request-tracker-performance@2.15.0':
+    resolution: {integrity: sha512-e2ogRBO4NABjnXXGtWEK/YPO41bjPTd+a9AhIzJGXyvtZxSg73UNOM71a0Vm1q74eCovuswD3VD1UaxOVt7nbA==}
 
   '@bugsnag/safe-json-stringify@6.1.0':
     resolution: {integrity: sha512-ImA35rnM7bGr+J30R979FQ95BhRB4UO1KfJA0J2sVqc8nwnrS9hhE5mkTmQWMs8Vh1Da+hkLKs5jJB4JjNZp4A==}
@@ -536,8 +536,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@infinidream/shared@0.2.1':
-    resolution: {integrity: sha512-hFWJ6VAJ6bNnZ9xQTi3yavmmC+iil87jAVrPotpJjiseHHYDQuIYKrZw4czLhnI3Vi74aAjvegQIrHmUOkKaJg==}
+  '@infinidream/shared@0.2.2':
+    resolution: {integrity: sha512-/3tPNqkSyRK+D1EqVjmZb2jBDBbxo+HxDWkfwPi+2jM7zFMdEDid433x6cQyQUCp0NPWPEH+KolXnRZlLndFTA==}
     peerDependencies:
       '@bugsnag/js': ^8.0.0
       '@tanstack/react-query': ^5.0.0
@@ -782,8 +782,8 @@ packages:
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
-  '@types/styled-system@5.1.25':
-    resolution: {integrity: sha512-B1oyjE4oeAbVnkigcB0WqU2gPFuTwLV/KkLa/uJZWFB9JWVKq1Fs0QwodZXZ9Sq6cb9ngY4kDqRY/dictIchjA==}
+  '@types/styled-system@5.1.26':
+    resolution: {integrity: sha512-2fwDQ/UPg6Tpnwm+nRJg9CNUQWoW666X+WJcn2vRDmKvdSAjZX7kxnGz/zUUSfwV7Aar9qXDPLyWf+9be/Ksxw==}
 
   '@types/stylis@4.2.7':
     resolution: {integrity: sha512-VgDNokpBoKF+wrdvhAAfS55OMQpL6QRglwTwNC3kIgBrzZxA4WsFj+2eLfEA/uMUDzBcEhYmjSbwQakn/i3ajA==}
@@ -1010,6 +1010,9 @@ packages:
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
     engines: {node: '>=6.0'}
@@ -1072,8 +1075,8 @@ packages:
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
 
-  es-object-atoms@1.1.1:
-    resolution: {integrity: sha512-FGgH2h8zKNim9ljj7dankFPcICIK9Cp5bm+c2gQSYePhpaG5+esrLODihIorn+Pe6FGJzWhXQotPv73jTaldXA==}
+  es-object-atoms@1.1.2:
+    resolution: {integrity: sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw==}
     engines: {node: '>= 0.4'}
 
   es-set-tostringtag@2.1.0:
@@ -2020,8 +2023,8 @@ packages:
       jsdom:
         optional: true
 
-  wasm-feature-detect@1.9.0:
-    resolution: {integrity: sha512-zonE+xlIIYtxPy++L24ow0hAD8CICb4+FgPyROd3buyXIqsJvUEDkBgfCCoXOd1Hu3DUr0GOfnPIdcGV+YpNaA==}
+  wasm-feature-detect@1.10.1:
+    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
 
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
@@ -2199,32 +2202,34 @@ snapshots:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@bugsnag/browser-performance@2.2.0':
+  '@bugsnag/browser-performance@2.15.0':
     dependencies:
-      '@bugsnag/core-performance': 2.2.0
-      '@bugsnag/cuid': 3.2.1
-      '@bugsnag/delivery-fetch-performance': 2.2.0
-      '@bugsnag/request-tracker-performance': 2.2.0
+      '@bugsnag/core-performance': 2.15.0
+      '@bugsnag/cuid': 3.2.2
+      '@bugsnag/delivery-fetch-performance': 2.15.0
+      '@bugsnag/request-tracker-performance': 2.15.0
 
   '@bugsnag/browser@8.6.0':
     dependencies:
       '@bugsnag/core': 8.6.0
 
-  '@bugsnag/core-performance@2.2.0': {}
+  '@bugsnag/core-performance@2.15.0':
+    dependencies:
+      '@bugsnag/cuid': 3.2.2
 
   '@bugsnag/core@8.6.0':
     dependencies:
-      '@bugsnag/cuid': 3.2.1
+      '@bugsnag/cuid': 3.2.2
       '@bugsnag/safe-json-stringify': 6.1.0
       error-stack-parser: 2.1.4
       iserror: 0.0.2
       stack-generator: 2.0.10
 
-  '@bugsnag/cuid@3.2.1': {}
+  '@bugsnag/cuid@3.2.2': {}
 
-  '@bugsnag/delivery-fetch-performance@2.2.0':
+  '@bugsnag/delivery-fetch-performance@2.15.0':
     dependencies:
-      '@bugsnag/core-performance': 2.2.0
+      '@bugsnag/core-performance': 2.15.0
 
   '@bugsnag/js@8.6.0':
     dependencies:
@@ -2240,13 +2245,13 @@ snapshots:
       pump: 3.0.3
       stack-generator: 2.0.10
 
-  '@bugsnag/plugin-react@8.6.0(@bugsnag/core@8.6.0)':
+  '@bugsnag/plugin-react@8.9.0(@bugsnag/core@8.6.0)':
     optionalDependencies:
       '@bugsnag/core': 8.6.0
 
-  '@bugsnag/request-tracker-performance@2.2.0':
+  '@bugsnag/request-tracker-performance@2.15.0':
     dependencies:
-      '@bugsnag/core-performance': 2.2.0
+      '@bugsnag/core-performance': 2.15.0
 
   '@bugsnag/safe-json-stringify@6.1.0': {}
 
@@ -2359,10 +2364,10 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@infinidream/shared@0.2.1(@bugsnag/core@8.6.0)(@bugsnag/js@8.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(debug@4.4.3)(i18next@27.2.10(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react-ga4@2.1.0)(react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-toastify@11.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(zod@4.6.7)':
+  '@infinidream/shared@0.2.2(@bugsnag/core@8.6.0)(@bugsnag/js@8.6.0)(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(debug@4.4.3)(i18next@27.2.10(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react-ga4@2.1.0)(react-i18next@18.0.3(@types/react@19.3.3)(i18next@27.2.10(typescript@6.0.3))(react@19.3.1)(typescript@6.0.3))(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-toastify@11.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(styled-components@6.7.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(zod@4.6.7)':
     dependencies:
-      '@bugsnag/browser-performance': 2.2.0
-      '@bugsnag/plugin-react': 8.6.0(@bugsnag/core@8.6.0)
+      '@bugsnag/browser-performance': 2.15.0
+      '@bugsnag/plugin-react': 8.9.0(@bugsnag/core@8.6.0)
       '@emotion/is-prop-valid': 1.4.0
       '@fortawesome/fontawesome-svg-core': 6.7.1
       '@fortawesome/free-solid-svg-icons': 6.7.1
@@ -2370,7 +2375,7 @@ snapshots:
       '@jsquash/webp': 1.5.0
       '@ramonak/react-progress-bar': 5.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query': 5.108.4(@types/react@19.3.3)(react@19.3.1)
-      '@types/styled-system': 5.1.25
+      '@types/styled-system': 5.1.26
       axios: 1.21.1(debug@4.4.3)
       comlink: 4.4.2
       i18next: 27.2.10(typescript@6.0.3)
@@ -2422,7 +2427,7 @@ snapshots:
 
   '@jsquash/webp@1.5.0':
     dependencies:
-      wasm-feature-detect: 1.9.0
+      wasm-feature-detect: 1.10.1
 
   '@keyv/bigmap@1.3.1(keyv@5.6.0)':
     dependencies:
@@ -2576,11 +2581,11 @@ snapshots:
 
   '@types/react@19.3.3':
     dependencies:
-      csstype: 3.2.3
+      csstype: 3.2.4
 
-  '@types/styled-system@5.1.25':
+  '@types/styled-system@5.1.26':
     dependencies:
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   '@types/stylis@4.2.7': {}
 
@@ -2818,6 +2823,8 @@ snapshots:
 
   csstype@3.2.3: {}
 
+  csstype@3.2.4: {}
+
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
@@ -2870,7 +2877,7 @@ snapshots:
 
   es-module-lexer@2.3.2: {}
 
-  es-object-atoms@1.1.1:
+  es-object-atoms@1.1.2:
     dependencies:
       es-errors: 1.3.0
 
@@ -3029,7 +3036,7 @@ snapshots:
       call-bind-apply-helpers: 1.0.2
       es-define-property: 1.0.1
       es-errors: 1.3.0
-      es-object-atoms: 1.1.1
+      es-object-atoms: 1.1.2
       function-bind: 1.1.2
       get-proto: 1.0.1
       gopd: 1.2.0
@@ -3040,7 +3047,7 @@ snapshots:
   get-proto@1.0.1:
     dependencies:
       dunder-proto: 1.0.1
-      es-object-atoms: 1.1.1
+      es-object-atoms: 1.1.2
 
   glob-parent@6.0.2:
     dependencies:
@@ -3601,7 +3608,7 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  wasm-feature-detect@1.9.0: {}
+  wasm-feature-detect@1.10.1: {}
 
   which@2.0.2:
     dependencies:
