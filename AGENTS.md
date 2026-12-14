@@ -26,6 +26,7 @@ pnpm build:stage     # staging build (vite build --mode stage)
 pnpm serve           # preview the build on :4174
 pnpm test            # vitest, single run
 pnpm test:watch
+pnpm test:coverage   # details in coverage/index.html
 pnpm type-check      # the app and the Vite/Vitest configs
 pnpm lint
 pnpm lint:fix
@@ -40,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs these on every pull request and on pushes t
 1. `pnpm lint`
 2. `pnpm type-check`
 3. `pnpm prettier:check`
-4. `pnpm test`
+4. `pnpm test:coverage`; the totals are on the run's page
 5. `pnpm build` (needs `VITE_FRONTEND_URL`)
 6. A smoke test: `pnpm serve` and load the home page on :4174
 
