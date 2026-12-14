@@ -33,7 +33,15 @@ jobs:
       - run: pnpm lint
       - run: pnpm type-check
       - run: pnpm prettier:check
-      - run: pnpm test
+      - run: pnpm test:coverage
+      - name: Coverage summary
+        run: |
+          {
+            echo "### Unit test coverage"
+            echo "| | Covered | |"
+            echo "|---|---|---|"
+            jq -r '.total | ["statements", "branches", "functions", "lines"][] as $k | "| \($k) | \(.[$k].pct)% | \(.[$k].covered) of \(.[$k].total) |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm build
         env:
           VITE_FRONTEND_URL: http://localhost:4173
