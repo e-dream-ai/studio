@@ -1,11 +1,23 @@
 import { describe, it, expect } from "vitest";
 import {
+  aspectRatioLabel,
   clampSizeToAllowed,
   formatSizeLabel,
   parseSize,
 } from "@/constants/size-options";
 
 const QWEN_SIZES = ["1280*720", "1024*1024", "720*1280", "512*512"];
+
+describe("aspectRatioLabel", () => {
+  it("uses the same plain label for exact and nearby widescreen sizes", () => {
+    expect(aspectRatioLabel("1024x576")).toBe("16:9");
+    expect(aspectRatioLabel("1344x768")).toBe("16:9");
+  });
+
+  it("omits the label outside the common ratio tolerance", () => {
+    expect(aspectRatioLabel("1000x600")).toBeNull();
+  });
+});
 
 describe("clampSizeToAllowed", () => {
   it("keeps size if valid for the allowed list", () => {

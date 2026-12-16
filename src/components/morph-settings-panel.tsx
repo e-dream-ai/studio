@@ -41,6 +41,7 @@ import {
   MotionField,
   RenderBar,
   RenderSummary,
+  SettingsFooter,
   SettingsGrid,
   Toggle,
   ToggleHint,
@@ -172,24 +173,22 @@ function ToggleField({ field, label, hint }: ToggleFieldProps) {
 
 function AdvancedSettings() {
   return (
-    <Section>
-      <AdvancedDetails>
-        <AdvancedSummary>Advanced</AdvancedSummary>
-        <SettingsGrid>
-          <SeedField />
-          <ToggleField
-            field="turbo"
-            label="Fast render"
-            hint="8 steps when on, 20 when off."
-          />
-          <ToggleField
-            field="realism"
-            label="Realism"
-            hint="Adds photographic detail."
-          />
-        </SettingsGrid>
-      </AdvancedDetails>
-    </Section>
+    <AdvancedDetails>
+      <AdvancedSummary>Advanced</AdvancedSummary>
+      <SettingsGrid>
+        <SeedField />
+        <ToggleField
+          field="turbo"
+          label="Fast render"
+          hint="8 steps when on, 20 when off."
+        />
+        <ToggleField
+          field="realism"
+          label="Realism"
+          hint="Adds photographic detail."
+        />
+      </SettingsGrid>
+    </AdvancedDetails>
   );
 }
 
@@ -199,23 +198,21 @@ function MorphRenderBar() {
   const disabled = isSubmitting || !ready;
 
   return (
-    <Section>
-      <RenderBar>
-        {ready ? (
-          <RenderSummary>
-            Each render adds a new take to the playlist when it finishes.
-          </RenderSummary>
-        ) : null}
-        <GenerateButton
-          type="button"
-          $disabled={disabled}
-          disabled={disabled}
-          onClick={() => render()}
-        >
-          {isSubmitting ? "Starting" : "Render"}
-        </GenerateButton>
-      </RenderBar>
-    </Section>
+    <RenderBar>
+      {ready ? (
+        <RenderSummary>
+          Each render adds a new take to the playlist when it finishes.
+        </RenderSummary>
+      ) : null}
+      <GenerateButton
+        type="button"
+        $disabled={disabled}
+        disabled={disabled}
+        onClick={() => render()}
+      >
+        {isSubmitting ? "Starting" : "Render"}
+      </GenerateButton>
+    </RenderBar>
   );
 }
 
@@ -230,8 +227,10 @@ export function MorphSettingsPanel() {
           <MotionStrengthField />
         </ControlGrid>
       </Section>
-      <AdvancedSettings />
-      <MorphRenderBar />
+      <SettingsFooter>
+        <AdvancedSettings />
+        <MorphRenderBar />
+      </SettingsFooter>
     </DeforumPanel>
   );
 }
