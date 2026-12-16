@@ -2,7 +2,6 @@ import { useId } from "react";
 import { useMorphStore } from "@/stores/morph.store";
 import {
   MORPH_LENGTHS,
-  MORPH_MAX_PROMPT_LENGTH,
   MORPH_MOTION_RANGE,
   MORPH_SIZES,
   isMorphLength,
@@ -42,34 +41,15 @@ import {
   MotionField,
   RenderBar,
   RenderSummary,
-  SoundInput,
   SettingsGrid,
   Toggle,
   ToggleHint,
-  WideField,
 } from "./morph-app.styled";
 import { MorphPromptSection } from "./morph-prompt-section";
 import { SizeSelect } from "./size-select";
 
 const setSettings = (patch: Partial<MorphSettings>) =>
   useMorphStore.getState().setSettings(patch);
-
-function SoundField() {
-  const id = useId();
-  const audioPrompt = useMorphStore((s) => s.settings.audioPrompt);
-  return (
-    <WideField>
-      <FieldLabel htmlFor={id}>Sound</FieldLabel>
-      <SoundInput
-        id={id}
-        placeholder="Describe the sound"
-        maxLength={MORPH_MAX_PROMPT_LENGTH}
-        value={audioPrompt}
-        onChange={(event) => setSettings({ audioPrompt: event.target.value })}
-      />
-    </WideField>
-  );
-}
 
 function SizeField() {
   const size = useMorphStore((s) => `${s.settings.width}x${s.settings.height}`);
@@ -243,7 +223,6 @@ export function MorphSettingsPanel() {
   return (
     <DeforumPanel>
       <MorphPromptSection />
-      <SoundField />
       <Section>
         <ControlGrid>
           <SizeField />

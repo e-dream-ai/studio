@@ -38,7 +38,6 @@ import {
 } from "./guidance-field.styled";
 import {
   AdvancedDetails,
-  FieldGroup,
   FieldLabel,
   PanelSubtitle,
   PromptTextarea,
@@ -340,19 +339,6 @@ export const TransitionPromptInput = styled(PromptTextarea)`
   field-sizing: content;
 `;
 
-export const SoundInput = styled(TextInput)`
-  width: 100%;
-  padding: 8px 12px;
-
-  &:hover:not(:focus) {
-    border-color: ${FLOW.borderHover};
-  }
-
-  &::placeholder {
-    color: ${FLOW.textMuted};
-  }
-`;
-
 export const SettingsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -413,10 +399,6 @@ export const MotionField = styled(SliderField)`
     font-family: ${FLOW.fontFamily};
     font-size: 11px;
   }
-`;
-
-export const WideField = styled(FieldGroup)`
-  margin-top: 16px;
 `;
 
 export const Toggle = styled.label`

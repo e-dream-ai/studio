@@ -7,6 +7,7 @@ import { useUploadImageDream } from "@infinidream/shared/api/dream/mutation/useU
 import type { Dream } from "@infinidream/shared/types/dream.types";
 import { MORPH_MAX_KEYFRAMES } from "@/constants/morph-options";
 import { dreamImageUrl } from "../utils/resolve-dream-media";
+import type { GeneratedFrameDream } from "../components/generate-reference-frames-modal";
 
 const FAILED_UPLOAD_LINGER_MS = 6000;
 const LIMIT_TOAST_ID = "morph-keyframe-limit";
@@ -36,6 +37,19 @@ export const addDreamsAsKeyframes = (dreams: readonly Dream[]) => {
     ),
   );
 };
+
+export const addGeneratedKeyframe = (dream: GeneratedFrameDream) =>
+  useMorphStore.getState().addKeyframes(
+    takeFreeSlots([dream]).map(({ uuid, name }) => ({
+      id: uuidv4(),
+      dreamUuid: uuid,
+      imageUrl: "",
+      name,
+      prompt: "",
+      uploadStatus: "uploading",
+      uploadProgress: 0,
+    })),
+  );
 
 export function useMorphKeyframeUpload() {
   const { mutateAsync: uploadDream } = useUploadImageDream();

@@ -40,7 +40,6 @@ export interface MorphKeyframe {
 export interface MorphSettings {
   promptMode: MorphPromptMode;
   prompt: string;
-  audioPrompt: string;
   width: number;
   height: number;
   length: MorphLength;
@@ -70,9 +69,8 @@ export interface MorphTake {
 export const DEFAULT_MORPH_SETTINGS: MorphSettings = {
   promptMode: "shared",
   prompt: "",
-  audioPrompt: "",
-  width: 576,
-  height: 768,
+  width: 1024,
+  height: 576,
   length: 56,
   loop: true,
   seed: RANDOM_SEED,

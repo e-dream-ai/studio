@@ -3,6 +3,7 @@ import { useStudioStore } from "@/stores/studio.store";
 import { useDeforumStore } from "@/stores/deforum.store";
 import { useMorphStore } from "@/stores/morph.store";
 import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
+import { STUDIO_MODE_LABELS } from "@infinidream/shared/constants/studio-modes";
 import { deforumPlaylistDreams } from "./deforum-targets";
 import { firstMorphPromptOf, morphPlaylistDreams } from "./morph-params";
 import { imageOriginFromDreamPrompt } from "./image-prompt";
@@ -124,7 +125,7 @@ const morphSaveAdapter: EditorSaveAdapter = {
         firstTake
           ? firstMorphPromptOf(firstTake.keyframes, firstTake.settings)
           : firstMorphPromptOf(keyframes, settings),
-      ) || timestampedName("Morph")
+      ) || timestampedName(STUDIO_MODE_LABELS.morph)
     );
   },
 };

@@ -1,36 +1,48 @@
 import { useEffect, useRef } from "react";
 import { useStudioStore } from "@/stores/studio.store";
-import { useFlowStore } from "@/stores/flow.store";
 import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
+import type { Dream } from "@infinidream/shared/types/dream.types";
+import type { FlowReferenceFrame } from "@infinidream/shared/types/flow.types";
 import type { StudioImage } from "@infinidream/shared/types/studio.types";
-import { frameDimensionsOf } from "../utils/frame-aspect";
 import { dreamMediaUrl } from "../utils/resolve-dream-media";
 import { useDreamMediaResolver } from "./useDreamMediaResolver";
 
 const FAILED_CLEANUP_MS = 6000;
 
+export type GeneratedFrame = Pick<
+  FlowReferenceFrame,
+  "id" | "dreamUuid" | "imageUrl" | "name" | "uploadStatus" | "uploadProgress"
+>;
+
+export type GeneratedFramePatch = Partial<
+  Omit<GeneratedFrame, "id" | "dreamUuid">
+>;
+
+export interface GeneratedFrameTarget {
+  frames: () => readonly GeneratedFrame[];
+  update: (id: string, patch: GeneratedFramePatch, dream?: Dream) => void;
+  remove: (id: string) => void;
+}
+
 /**
- * Mirrors generation state onto referenceFrames created by the "+ Generate" dialog.
+ * Mirrors generation state onto frames created by the "+ Generate" dialog.
  *
- * Generated referenceFrames are placeholders (uploadStatus "uploading", a dreamUuid,
+ * Generated frames are placeholders (uploadStatus "uploading", a dreamUuid,
  * no imageUrl yet). Their backing image dreams are tracked on the shared
  * studio image list (socket + reconcile via useStudioJobProgress); this hook
  * copies progress onto the placeholder cards, swaps in the thumbnail when a
  * dream completes, and cleans up failures like the upload flow does.
  */
-export const useGeneratedFrameSync = () => {
+export const useGeneratedFrameSync = (target: GeneratedFrameTarget) => {
   const images = useStudioStore((s) => s.images);
   const resolving = useRef(new Set<string>());
   const resolveMedia = useDreamMediaResolver();
 
   useEffect(() => {
-    const { referenceFrames, updateReferenceFrame, removeReferenceFrame } =
-      useFlowStore.getState();
-
     const finalize = (id: string, dreamUuid: string) => {
       if (resolving.current.has(id)) return;
       resolving.current.add(id);
-      updateReferenceFrame(id, { uploadProgress: 100 });
+      target.update(id, { uploadProgress: 100 });
       resolveMedia(dreamUuid)
         .then((dream) => {
           const url = dreamMediaUrl(dream);
@@ -39,13 +51,16 @@ export const useGeneratedFrameSync = () => {
             return;
           }
           useStudioStore.getState().updateImage(dreamUuid, { url });
-          useFlowStore.getState().updateReferenceFrame(id, {
-            imageUrl: url,
-            name: dream?.name ?? undefined,
-            uploadStatus: undefined,
-            uploadProgress: undefined,
-            ...frameDimensionsOf(dream),
-          });
+          target.update(
+            id,
+            {
+              imageUrl: url,
+              name: dream?.name,
+              uploadStatus: undefined,
+              uploadProgress: undefined,
+            },
+            dream,
+          );
         })
         .catch(() => {
           // Retry on the next images update
@@ -54,14 +69,14 @@ export const useGeneratedFrameSync = () => {
     };
 
     const fail = (id: string) => {
-      updateReferenceFrame(id, {
+      target.update(id, {
         uploadStatus: "failed",
         uploadProgress: undefined,
       });
-      window.setTimeout(() => removeReferenceFrame(id), FAILED_CLEANUP_MS);
+      window.setTimeout(() => target.remove(id), FAILED_CLEANUP_MS);
     };
 
-    for (const frame of referenceFrames) {
+    for (const frame of target.frames()) {
       // Generated placeholders only — uploads carry a local objectURL preview.
       if (
         frame.uploadStatus !== "uploading" ||
@@ -107,8 +122,8 @@ export const useGeneratedFrameSync = () => {
       } else if (img.status === "processed") {
         finalize(frame.id, frame.dreamUuid);
       } else if ((img.progress ?? 0) !== (frame.uploadProgress ?? 0)) {
-        updateReferenceFrame(frame.id, { uploadProgress: img.progress ?? 0 });
+        target.update(frame.id, { uploadProgress: img.progress ?? 0 });
       }
     }
-  }, [images, resolveMedia]);
+  }, [images, resolveMedia, target]);
 };

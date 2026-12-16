@@ -65,18 +65,12 @@ const completeSettings = (
   ...settings,
 });
 
-const savedKeyframe = (keyframe: MorphKeyframe): MorphKeyframe => ({
-  ...keyframe,
-  uploadStatus: undefined,
-  uploadProgress: undefined,
-});
-
 export const selectMorphProject = (
   state: MorphStoreState,
 ): MorphProjectState => ({
-  keyframes: state.keyframes
-    .filter((keyframe) => keyframe.dreamUuid)
-    .map(savedKeyframe),
+  keyframes: state.keyframes.filter(
+    (keyframe) => keyframe.dreamUuid && keyframe.uploadStatus !== "failed",
+  ),
   settings: state.settings,
   takes: state.takes.map((take) => ({ ...take, progress: undefined })),
   savedPlaylistUuid: state.savedPlaylistUuid,
@@ -163,7 +157,7 @@ export const useMorphStore = create<MorphStoreState>()((set) => ({
     set({
       ...DEFAULTS,
       ...state,
-      keyframes: (state.keyframes ?? []).map(savedKeyframe),
+      keyframes: state.keyframes ?? [],
       settings: completeSettings(state.settings),
       takes: (state.takes ?? []).map((take) => ({
         ...take,

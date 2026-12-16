@@ -34,14 +34,13 @@ export const morphTransitions = (
 export const isMorphReady = (keyframes: readonly MorphKeyframe[]): boolean =>
   keyframes.length >= MORPH_MIN_KEYFRAMES &&
   keyframes.length <= MORPH_MAX_KEYFRAMES &&
-  keyframes.every((keyframe) => keyframe.dreamUuid);
+  keyframes.every((keyframe) => keyframe.dreamUuid && !keyframe.uploadStatus);
 
 export interface MorphAlgoParams {
   infinidream_algorithm: typeof MORPH_ALGORITHM;
   images: string[];
   prompt?: string;
   prompts?: string[];
-  audio_prompt: string;
   width: number;
   height: number;
   length: number;
@@ -72,7 +71,6 @@ export const buildMorphAlgoParams = (
   infinidream_algorithm: MORPH_ALGORITHM,
   images: keyframes.flatMap(({ dreamUuid }) => (dreamUuid ? [dreamUuid] : [])),
   ...promptFields(keyframes, settings),
-  audio_prompt: settings.audioPrompt.trim(),
   width: settings.width,
   height: settings.height,
   length: settings.length,

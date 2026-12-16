@@ -8,6 +8,7 @@ import { StudioLightbox } from "./studio-lightbox";
 interface MorphKeyframeLightboxProps {
   openId: string;
   onOpenChange: (id: string | null) => void;
+  onRemix: () => void;
 }
 
 function LightboxImage({ keyframe }: { keyframe: MorphKeyframe }) {
@@ -18,6 +19,7 @@ function LightboxImage({ keyframe }: { keyframe: MorphKeyframe }) {
 export function MorphKeyframeLightbox({
   openId,
   onOpenChange,
+  onRemix,
 }: MorphKeyframeLightboxProps) {
   const keyframes = useMorphStore((s) => s.keyframes);
   const index = keyframes.findIndex((keyframe) => keyframe.id === openId);
@@ -45,6 +47,10 @@ export function MorphKeyframeLightbox({
           <ImageDetails
             dreamUuid={keyframe.dreamUuid}
             name={keyframe.name}
+            onRemix={() => {
+              close();
+              onRemix();
+            }}
             onDelete={() => {
               useMorphStore.getState().removeKeyframe(keyframe.id);
               close();

@@ -11,13 +11,19 @@ import { MorphFrame } from "./morph-app.styled";
 import { useFileDropUpload } from "../hooks/useFileDropUpload";
 import { useMorphJobProgress } from "../hooks/useMorphJobProgress";
 import {
+  useGeneratedFrameSync,
+  type GeneratedFrameTarget,
+} from "../hooks/useGeneratedFrameSync";
+import {
   addDreamsAsKeyframes,
+  addGeneratedKeyframe,
   useMorphKeyframeUpload,
 } from "../hooks/useMorphKeyframeUpload";
 import { useMorphPlaylistSync } from "../hooks/useMorphPlaylistSync";
 import { useStudioEditLock } from "../hooks/useStudioEditLock";
 import { AddReferenceFramesFromPlaylistModal } from "./add-reference-frames-from-playlist-modal";
 import { EditLock } from "./edit-lock";
+import { GenerateReferenceFramesModal } from "./generate-reference-frames-modal";
 import { MorphKeyframeStrip } from "./morph-keyframe-strip";
 import { MorphSettingsPanel } from "./morph-settings-panel";
 import { MorphTakes } from "./morph-takes";
@@ -26,12 +32,19 @@ import { SelectImageDreamModal } from "./select-image-dream-modal";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-type Picker = "playlist" | "library";
+type Picker = "generate" | "playlist" | "library";
+
+const generatedKeyframes: GeneratedFrameTarget = {
+  frames: () => useMorphStore.getState().keyframes,
+  update: (id, patch) => useMorphStore.getState().updateKeyframe(id, patch),
+  remove: (id) => useMorphStore.getState().removeKeyframe(id),
+};
 
 export function MorphApp() {
   const { locked } = useStudioEditLock();
   useMorphJobProgress();
   useMorphPlaylistSync(!locked);
+  useGeneratedFrameSync(generatedKeyframes);
   const uploadFiles = useMorphKeyframeUpload();
 
   const [picker, setPicker] = useState<Picker | null>(null);
@@ -66,12 +79,15 @@ export function MorphApp() {
   return (
     <MorphFrame $dragOver={isDragOver} {...dropHandlers}>
       <EditLock>
-        <MorphKeyframeStrip>
+        <MorphKeyframeStrip onRemix={() => setPicker("generate")}>
           <AddButton
             type="button"
             onClick={() => fileInputRef.current?.click()}
           >
             <AddButtonPlus>+</AddButtonPlus> Upload
+          </AddButton>
+          <AddButton type="button" onClick={() => setPicker("generate")}>
+            <AddButtonPlus>+</AddButtonPlus> Generate
           </AddButton>
           <AddButton type="button" onClick={() => setPicker("playlist")}>
             <AddButtonPlus>+</AddButtonPlus> From Playlist
@@ -94,6 +110,12 @@ export function MorphApp() {
         onChange={handleFileInput}
       />
 
+      {picker === "generate" ? (
+        <GenerateReferenceFramesModal
+          onClose={closePicker}
+          onCreated={addGeneratedKeyframe}
+        />
+      ) : null}
       {picker === "playlist" ? (
         <AddReferenceFramesFromPlaylistModal
           onClose={closePicker}

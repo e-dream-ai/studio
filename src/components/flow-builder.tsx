@@ -15,7 +15,10 @@ import {
   GenerateReferenceFramesModal,
   type GeneratedFrameDream,
 } from "./generate-reference-frames-modal";
-import { useGeneratedFrameSync } from "@/hooks/useGeneratedFrameSync";
+import {
+  useGeneratedFrameSync,
+  type GeneratedFrameTarget,
+} from "@/hooks/useGeneratedFrameSync";
 import { useFlowGeneration } from "@/hooks/useFlowGeneration";
 import { useFlowJobProgress } from "@/hooks/useFlowJobProgress";
 import { useSavedPlaylistSync } from "@/hooks/useSavedPlaylistSync";
@@ -27,6 +30,15 @@ import { dreamImageUrl } from "../utils/resolve-dream-media";
 import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
 import { EditLock } from "./edit-lock";
 import type { Dream } from "@infinidream/shared/types/dream.types";
+
+const generatedReferenceFrames: GeneratedFrameTarget = {
+  frames: () => useFlowStore.getState().referenceFrames,
+  update: (id, patch, dream) =>
+    useFlowStore
+      .getState()
+      .updateReferenceFrame(id, { ...patch, ...frameDimensionsOf(dream) }),
+  remove: (id) => useFlowStore.getState().removeReferenceFrame(id),
+};
 
 export const FlowBuilder: React.FC = () => {
   const { locked } = useStudioEditLock();
@@ -40,7 +52,7 @@ export const FlowBuilder: React.FC = () => {
   useSavedPlaylistSync(!locked);
 
   // Fill in progress/thumbnails for referenceFrames created by the Generate dialog
-  useGeneratedFrameSync();
+  useGeneratedFrameSync(generatedReferenceFrames);
 
   // Generation controls
   const { generateAll, generateMany, isGenerating } = useFlowGeneration();
