@@ -1,6 +1,6 @@
 # infinidream studio
 
-The studio web app: the projects page and the four editors (flow, action, enhance and deforum). It runs on its own host, next to the main app ([e-dream-ai/frontend](https://github.com/e-dream-ai/frontend)), and uses the same backend and login.
+The studio web app: the projects page and the five editors (flow, action, enhance, deforum and morph). It runs on its own host, next to the main app ([e-dream-ai/frontend](https://github.com/e-dream-ai/frontend)), and uses the same backend and login.
 
 The code it has in common with the main app comes from [`@infinidream/shared`](https://www.npmjs.com/package/@infinidream/shared) on npm ([e-dream-ai/shared](https://github.com/e-dream-ai/shared)).
 

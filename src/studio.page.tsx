@@ -34,6 +34,7 @@ import {
   GenerateTab,
   ImagesTab,
   EnhanceApp,
+  MorphApp,
 } from "./components/lazy-editors";
 import { ActionPlaylistSync } from "./components/action-playlist-sync";
 import { useStudioJobProgress } from "./hooks/useStudioJobProgress";
@@ -159,8 +160,8 @@ const StudioEditor: React.FC<{ mode: StudioMode }> = ({ mode }) => {
   const handleStudioDrop = useCallback(
     async (files: File[]) => {
       // Enhance takes a playlist and deforum takes prompts — neither has
-      // anything to drop an image onto.
-      if (isEnhance || mode === "deforum") return;
+      // anything to drop an image onto. Morph takes drops on its own frame.
+      if (isEnhance || mode === "deforum" || mode === "morph") return;
 
       for (const file of files) {
         if (mode === "action") {
@@ -289,6 +290,7 @@ const StudioEditor: React.FC<{ mode: StudioMode }> = ({ mode }) => {
                 </StudioFrame>
               )}
               {mode === "deforum" && <DeforumApp />}
+              {mode === "morph" && <MorphApp />}
               {isEnhance && (
                 <EnhanceFrame>
                   <EditLock>

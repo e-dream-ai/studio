@@ -7,6 +7,11 @@ import {
   useDeforumStore,
   type DeforumProjectState,
 } from "@/stores/deforum.store";
+import {
+  selectMorphProject,
+  useMorphStore,
+  type MorphProjectState,
+} from "@/stores/morph.store";
 import type { StudioMode } from "@infinidream/shared/types/flow.types";
 import type { EditorProjectState } from "@infinidream/shared/types/editor-project.types";
 import {
@@ -135,9 +140,32 @@ const deforumAdapter: EditorAdapter = {
   },
 };
 
+const morphAdapter: EditorAdapter = {
+  forCopy: unlinkedPlaylist,
+  read: () =>
+    selectMorphProject(useMorphStore.getState()) as EditorProjectState,
+  write: (state) =>
+    useMorphStore.getState().restoreMorph(state as Partial<MorphProjectState>),
+  reset: () => useMorphStore.getState().resetMorph(),
+  subscribe: (listener) => useMorphStore.subscribe(listener),
+  thumbnailDreamUuid: () => {
+    const { takes, keyframes } = useMorphStore.getState();
+    return (
+      takes.find((take) => take.status === "processed")?.dreamUuid ??
+      keyframes.find((keyframe) => keyframe.dreamUuid)?.dreamUuid ??
+      null
+    );
+  },
+  isEmpty: () => {
+    const { keyframes, takes } = useMorphStore.getState();
+    return keyframes.length === 0 && takes.length === 0;
+  },
+};
+
 export const EDITOR_ADAPTERS: Record<StudioMode, EditorAdapter> = {
   flow: flowAdapter,
   action: actionAdapter,
   enhance: enhanceAdapter,
   deforum: deforumAdapter,
+  morph: morphAdapter,
 };

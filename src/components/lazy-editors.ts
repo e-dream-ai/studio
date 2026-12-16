@@ -4,6 +4,7 @@ import type { StudioMode } from "@infinidream/shared/types/flow.types";
 const importFlowBuilder = () => import("./flow-builder");
 const importEnhanceApp = () => import("./enhance-app");
 const importDeforumApp = () => import("./deforum-app");
+const importMorphApp = () => import("./morph-app");
 const importImagesTab = () => import("./images-tab");
 const importActionsTab = () => import("./actions-tab");
 const importGenerateTab = () => import("./generate-tab");
@@ -16,6 +17,9 @@ export const EnhanceApp = lazy(() =>
 );
 export const DeforumApp = lazy(() =>
   importDeforumApp().then((m) => ({ default: m.DeforumApp })),
+);
+export const MorphApp = lazy(() =>
+  importMorphApp().then((m) => ({ default: m.MorphApp })),
 );
 export const ImagesTab = lazy(() =>
   importImagesTab().then((m) => ({ default: m.ImagesTab })),
@@ -32,6 +36,7 @@ const EDITOR_IMPORTS: Record<StudioMode, () => Promise<unknown>> = {
   action: importImagesTab,
   enhance: importEnhanceApp,
   deforum: importDeforumApp,
+  morph: importMorphApp,
 };
 
 export const preloadEditor = (mode: StudioMode) => {

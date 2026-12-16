@@ -1,11 +1,9 @@
 import { DreamProgressOverlay } from "@infinidream/shared/components/dream-progress/dream-progress";
 import type React from "react";
+import type { Dream } from "@infinidream/shared/types/dream.types";
 import { useCallback, useState } from "react";
-import { v4 as uuidv4 } from "uuid";
-import { useFlowStore } from "@/stores/flow.store";
 import { useUserPlaylists } from "../hooks/useUserPlaylists";
 import { usePlaylistImageDreams } from "../hooks/usePlaylistImageDreams";
-import { useExistingDreamUuids } from "../hooks/useExistingDreamUuids";
 import { useUuidSelection } from "../hooks/useUuidSelection";
 import { mediaAspectRatio } from "../utils/media-aspect-ratio";
 import {
@@ -30,14 +28,16 @@ import { CARD_THUMB, sizedImageUrl } from "../utils/sized-image";
 
 interface Props {
   onClose: () => void;
+  existingDreamUuids: Set<string>;
+  onAdd: (dreams: Dream[]) => void;
 }
 
 export const AddReferenceFramesFromPlaylistModal: React.FC<Props> = ({
   onClose,
+  existingDreamUuids,
+  onAdd,
 }) => {
-  const addReferenceFrame = useFlowStore((s) => s.addReferenceFrame);
   const { playlists } = useUserPlaylists();
-  const existingDreamUuids = useExistingDreamUuids();
   const { selectedUuids, toggle, clear } = useUuidSelection();
 
   const [selectedPlaylistId, setSelectedPlaylistId] = useState("");
@@ -51,20 +51,14 @@ export const AddReferenceFramesFromPlaylistModal: React.FC<Props> = ({
   } = usePlaylistImageDreams(selectedPlaylistId);
 
   const handleAdd = useCallback(() => {
-    for (const dream of dreams) {
-      if (!selectedUuids.has(dream.uuid) || existingDreamUuids.has(dream.uuid))
-        continue;
-      addReferenceFrame({
-        id: uuidv4(),
-        dreamUuid: dream.uuid,
-        // Prefer the full-resolution source over the thumbnail, matching
-        // "+ My Images" — the frame feeds generation, not just display.
-        imageUrl: dream.video || dream.original_video || dream.thumbnail,
-        name: dream.name,
-      });
-    }
+    onAdd(
+      dreams.filter(
+        (dream) =>
+          selectedUuids.has(dream.uuid) && !existingDreamUuids.has(dream.uuid),
+      ),
+    );
     onClose();
-  }, [dreams, selectedUuids, existingDreamUuids, addReferenceFrame, onClose]);
+  }, [dreams, selectedUuids, existingDreamUuids, onAdd, onClose]);
 
   const showEmpty =
     Boolean(selectedPlaylistId) &&

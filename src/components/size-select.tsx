@@ -10,9 +10,9 @@ import {
   Wrapper,
 } from "./size-select.styled";
 
-// Bounding box the aspect-ratio rectangle is fitted into, in px.
-const RECT_MAX_WIDTH = 28;
-const RECT_MAX_HEIGHT = 20;
+// Bounding boxes the aspect-ratio rectangle is fitted into, in px.
+const OPTION_RECT = { width: 28, height: 20 };
+const TRIGGER_RECT = { width: 20, height: 14 };
 
 // Estimated per-item height + dropdown padding, used to decide whether the
 // menu fits below the trigger before it has rendered.
@@ -20,15 +20,15 @@ const ITEM_HEIGHT = 32;
 const MENU_PADDING = 10;
 const MENU_GAP = 4;
 
-const AspectRatioRect: React.FC<{ size: string }> = ({ size }) => {
+const AspectRatioRect: React.FC<{
+  size: string;
+  box: { width: number; height: number };
+}> = ({ size, box }) => {
   const parsed = parseSize(size);
   if (!parsed) {
     return null;
   }
-  const scale = Math.min(
-    RECT_MAX_WIDTH / parsed.width,
-    RECT_MAX_HEIGHT / parsed.height,
-  );
+  const scale = Math.min(box.width / parsed.width, box.height / parsed.height);
   return (
     <RatioRect
       style={{
@@ -120,7 +120,7 @@ export const SizeSelect: React.FC<Props> = ({ value, options, onChange }) => {
         onClick={toggleOpen}
       >
         {formatSizeLabel(value)}
-        <AspectRatioRect size={value} />
+        <AspectRatioRect size={value} box={TRIGGER_RECT} />
       </Trigger>
       {isOpen &&
         createPortal(
@@ -137,7 +137,7 @@ export const SizeSelect: React.FC<Props> = ({ value, options, onChange }) => {
                 }}
               >
                 {formatSizeLabel(s)}
-                <AspectRatioRect size={s} />
+                <AspectRatioRect size={s} box={OPTION_RECT} />
               </OptionRow>
             ))}
           </Dropdown>,

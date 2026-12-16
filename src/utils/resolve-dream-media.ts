@@ -12,6 +12,9 @@ const MAX_WAIT_MS = 120_000;
 export const dreamMediaUrl = (dream?: Dream): string =>
   dream?.video || dream?.original_video || "";
 
+export const dreamImageUrl = (dream?: Dream): string =>
+  dreamMediaUrl(dream) || dream?.thumbnail || "";
+
 export class DreamMediaAborted extends Error {
   constructor() {
     super("Dream media polling aborted");
