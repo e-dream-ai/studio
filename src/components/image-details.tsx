@@ -17,7 +17,7 @@ interface Props {
   dreamUuid: string;
   name: string;
   /** Called after the frame's prompt and settings are loaded for generating. */
-  onRemix: () => void;
+  onRemix?: () => void;
   onDelete: () => void;
 }
 
@@ -64,7 +64,7 @@ export const ImageDetails: React.FC<Props> = ({
           <DetailsDeleteButton type="button" onClick={onDelete}>
             Remove
           </DetailsDeleteButton>
-          {generated && (
+          {generated && onRemix && (
             <DetailsButton
               type="button"
               onClick={() => {

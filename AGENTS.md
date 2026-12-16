@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## What this is
 
-infinidream studio: the projects page and the four editors (flow, action, enhance, deforum). A React 19 single-page app built with Vite, TypeScript (strict), React Router 7, TanStack Query 5, styled-components 6 and Zustand.
+infinidream studio: the projects page and the five editors (flow, action, enhance, deforum, morph). A React 19 single-page app built with Vite, TypeScript (strict), React Router 7, TanStack Query 5, styled-components 6 and Zustand.
 
 It is one of three repos:
 
@@ -56,10 +56,10 @@ src/
 ├── shared-config.ts          # Passes the VITE_ variables to the shared package
 ├── styled-theme.d.ts         # Types props.theme from the shared package's theme
 ├── studio-projects.page.tsx  # The projects page
-├── studio.page.tsx           # The editor page (all four editors)
+├── studio.page.tsx           # The editor page (all five editors)
 ├── routes/                   # Router, StudioGuard, links to the main app
 ├── components/               # Editor and project components (flat folder, name.tsx + name.styled.tsx)
-├── stores/                   # Zustand stores: studio, flow, enhance, deforum
+├── stores/                   # Zustand stores: studio, flow, enhance, deforum, morph
 ├── hooks/
 ├── constants/
 └── utils/
@@ -84,7 +84,7 @@ tests/                        # All tests, in the same folders as the code they 
 | ------------------- | -------------------------------- | --------------------------------------------------- |
 | Server state        | React Query 5                    | API data, caching, mutations (hooks in the package) |
 | Global client state | React context (from the package) | Auth, socket, modals, permissions, job progress     |
-| Local client state  | Zustand (`src/stores`)           | Studio, flow, enhance and deforum editor sessions   |
+| Local client state  | Zustand (`src/stores`)           | Studio, flow, enhance, deforum and morph sessions   |
 
 ## Shared package (`@infinidream/shared`)
 

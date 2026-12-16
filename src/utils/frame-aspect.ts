@@ -1,3 +1,4 @@
+import type { Dream } from "@infinidream/shared/types/dream.types";
 import type { FlowReferenceFrame } from "@infinidream/shared/types/flow.types";
 
 /**
@@ -24,6 +25,16 @@ const dimensionsOf = (frame?: FlowReferenceFrame): Dimensions | undefined => {
 
 export const aspectRatioOf = (frame?: FlowReferenceFrame): number | undefined =>
   dimensionsOf(frame)?.ratio;
+
+export const frameDimensionsOf = (
+  dream?: Pick<Dream, "processedMediaWidth" | "processedMediaHeight">,
+): Pick<FlowReferenceFrame, "naturalWidth" | "naturalHeight"> | undefined =>
+  dream?.processedMediaWidth && dream.processedMediaHeight
+    ? {
+        naturalWidth: dream.processedMediaWidth,
+        naturalHeight: dream.processedMediaHeight,
+      }
+    : undefined;
 
 /** True when two ratios are the same shape within RATIO_TOLERANCE. */
 export const ratiosMatch = (a: number, b: number): boolean =>

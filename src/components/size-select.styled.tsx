@@ -3,6 +3,8 @@ import { FLOW } from "@infinidream/shared/constants/flow-theme.constants";
 
 export const Wrapper = styled.div`
   position: relative;
+  display: flex;
+  flex-direction: column;
 `;
 
 export const Trigger = styled.button`

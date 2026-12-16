@@ -3,6 +3,7 @@ import { useStudioStore } from "@/stores/studio.store";
 import { useFlowStore } from "@/stores/flow.store";
 import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
 import type { StudioImage } from "@infinidream/shared/types/studio.types";
+import { frameDimensionsOf } from "../utils/frame-aspect";
 import { dreamMediaUrl } from "../utils/resolve-dream-media";
 import { useDreamMediaResolver } from "./useDreamMediaResolver";
 
@@ -43,6 +44,7 @@ export const useGeneratedFrameSync = () => {
             name: dream?.name ?? undefined,
             uploadStatus: undefined,
             uploadProgress: undefined,
+            ...frameDimensionsOf(dream),
           });
         })
         .catch(() => {

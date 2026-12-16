@@ -22,6 +22,9 @@ import { useSavedPlaylistSync } from "@/hooks/useSavedPlaylistSync";
 import { useFileDropUpload } from "../hooks/useFileDropUpload";
 import { useExistingDreamUuids } from "../hooks/useExistingDreamUuids";
 import { useStudioEditLock } from "../hooks/useStudioEditLock";
+import { frameDimensionsOf } from "../utils/frame-aspect";
+import { dreamImageUrl } from "../utils/resolve-dream-media";
+import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
 import { EditLock } from "./edit-lock";
 import type { Dream } from "@infinidream/shared/types/dream.types";
 
@@ -82,9 +85,13 @@ export const FlowBuilder: React.FC = () => {
                 });
               },
             });
+            const dream = await fetchDream(result.dreamUuid).catch(
+              () => undefined,
+            );
             updateReferenceFrame(id, {
               imageUrl: result.imageUrl,
               name: result.name,
+              ...frameDimensionsOf(dream),
             });
             URL.revokeObjectURL(objectUrl);
           } catch (err) {
@@ -138,9 +145,9 @@ export const FlowBuilder: React.FC = () => {
         addReferenceFrame({
           id: uuidv4(),
           dreamUuid: dream.uuid,
-          imageUrl:
-            dream.video || dream.original_video || dream.thumbnail || "",
+          imageUrl: dreamImageUrl(dream),
           name: dream.name,
+          ...frameDimensionsOf(dream),
         });
       }
     },
@@ -199,6 +206,8 @@ export const FlowBuilder: React.FC = () => {
       {showPlaylistModal && (
         <AddReferenceFramesFromPlaylistModal
           onClose={() => setShowPlaylistModal(false)}
+          existingDreamUuids={existingDreamUuids}
+          onAdd={handleAddDreamsFromLibrary}
         />
       )}
 

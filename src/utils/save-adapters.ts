@@ -1,8 +1,10 @@
 import { useFlowStore } from "@/stores/flow.store";
 import { useStudioStore } from "@/stores/studio.store";
 import { useDeforumStore } from "@/stores/deforum.store";
+import { useMorphStore } from "@/stores/morph.store";
 import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
 import { deforumPlaylistDreams } from "./deforum-targets";
+import { firstMorphPromptOf, morphPlaylistDreams } from "./morph-params";
 import { imageOriginFromDreamPrompt } from "./image-prompt";
 import {
   firstActionPrompt,
@@ -105,9 +107,32 @@ const deforumSaveAdapter: EditorSaveAdapter = {
     timestampedName("Deforum"),
 };
 
+const morphSaveAdapter: EditorSaveAdapter = {
+  pendingDreamUuids: () => morphPlaylistDreams(useMorphStore.getState().takes),
+  link: (playlistUuid) =>
+    useMorphStore
+      .getState()
+      .linkSavedPlaylist(
+        playlistUuid,
+        morphPlaylistDreams(useMorphStore.getState().takes),
+      ),
+  defaultName: () => {
+    const { keyframes, settings, takes } = useMorphStore.getState();
+    const firstTake = takes[takes.length - 1];
+    return (
+      nameFromPrompt(
+        firstTake
+          ? firstMorphPromptOf(firstTake.keyframes, firstTake.settings)
+          : firstMorphPromptOf(keyframes, settings),
+      ) || timestampedName("Morph")
+    );
+  },
+};
+
 export const SAVE_ADAPTERS: Record<StudioMode, EditorSaveAdapter> = {
   flow: flowSaveAdapter,
   action: actionSaveAdapter,
   enhance: enhanceSaveAdapter,
   deforum: deforumSaveAdapter,
+  morph: morphSaveAdapter,
 };

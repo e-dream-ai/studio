@@ -6,6 +6,7 @@ import { AlertTriangle } from "lucide-react";
 import type { FlowReferenceFrame } from "@infinidream/shared/types/flow.types";
 import { useFlowStore } from "@/stores/flow.store";
 import { aspectRatioOf } from "../utils/frame-aspect";
+import { CARD_THUMB, sizedImageUrl } from "../utils/sized-image";
 import { useReferenceFrameImage } from "../hooks/useReferenceFrameImage";
 import { useStudioEditLock } from "../hooks/useStudioEditLock";
 import {
@@ -44,6 +45,9 @@ export const ReferenceFrameCard: React.FC<Props> = ({
 
   const { src: imgSrc, onError: handleImgError } =
     useReferenceFrameImage(frame);
+  const ratio = aspectRatioOf(frame);
+  const cardSrc =
+    imgSrc && ratio !== undefined ? sizedImageUrl(imgSrc, CARD_THUMB) : imgSrc;
   const { locked } = useStudioEditLock();
 
   const {
@@ -71,12 +75,13 @@ export const ReferenceFrameCard: React.FC<Props> = ({
   const updateReferenceFrame = useFlowStore((s) => s.updateReferenceFrame);
   const isClickable = !isLoop && !isBusy && !!imgSrc;
 
-  // The image is the only place the source's true shape is known: uploads are
-  // local blobs and library picks carry no dimensions on the flow frame.
+  // A frame whose size is not known yet shows its original file, and that
+  // file reports the true shape: a local upload preview, or a dream that
+  // records no dimensions. A resized thumbnail never does.
   // The loop frame is a synthetic copy of the first, so it has no store row to
   // write back to — the frame it mirrors reports its own size.
   const handleImgLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    if (isLoop) return;
+    if (isLoop || cardSrc !== imgSrc) return;
     const { naturalWidth, naturalHeight } = e.currentTarget;
     if (!naturalWidth || !naturalHeight) return;
     if (
@@ -100,7 +105,7 @@ export const ReferenceFrameCard: React.FC<Props> = ({
       $isDragging={isDragging}
       $uploading={isUploading}
       $failed={isFailed}
-      $ratio={aspectRatioOf(frame)}
+      $ratio={ratio}
       {...(isLoop || isBusy ? {} : { ...attributes, ...listeners })}
     >
       {isGenerating && frame.dreamUuid ? (
@@ -109,9 +114,9 @@ export const ReferenceFrameCard: React.FC<Props> = ({
             dream={{ uuid: frame.dreamUuid, status: "queue" }}
           />
         </GenerationPlaceholder>
-      ) : imgSrc ? (
+      ) : cardSrc ? (
         <CardImage
-          src={imgSrc}
+          src={cardSrc}
           alt={frame.name}
           $uploading={isUploading}
           data-edit-lock-allow={isClickable || undefined}

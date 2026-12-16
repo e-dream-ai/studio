@@ -53,29 +53,37 @@ export const Rail = styled.div`
 
 export const Track = styled.div<{ $notches: number }>`
   position: absolute;
-  left: ${TRACK_INSET}px;
-  right: ${TRACK_INSET}px;
+  left: 0;
+  right: 0;
   top: 50%;
   height: 3px;
   transform: translateY(-50%);
   border-radius: 2px;
   background-color: ${FLOW.bgInput};
-  background-image: repeating-linear-gradient(
-    to right,
-    ${FLOW.borderHover} 0 1px,
-    transparent 1px calc(100% / ${(p) => p.$notches})
-  );
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 ${TRACK_INSET}px;
+    background-image: repeating-linear-gradient(
+      to right,
+      ${FLOW.borderHover} 0 1px,
+      transparent 1px calc(100% / ${(p) => p.$notches})
+    );
+  }
 `;
 
 export const Fill = styled.div<{ $percent: number }>`
   position: absolute;
-  left: ${TRACK_INSET}px;
+  left: 0;
   top: 50%;
   height: 3px;
   transform: translateY(-50%);
   border-radius: 2px;
   background: ${FLOW.accent};
-  width: calc((100% - ${THUMB}px) * ${(p) => p.$percent} / 100);
+  width: calc(
+    ${TRACK_INSET}px + (100% - ${THUMB}px) * ${(p) => p.$percent} / 100
+  );
 `;
 
 export const Slider = styled.input`
