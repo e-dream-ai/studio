@@ -74,3 +74,9 @@ export const RatioRect = styled.span`
   border-radius: 2px;
   opacity: 0.85;
 `;
+
+export const RatioLabel = styled.span`
+  color: ${FLOW.textMuted};
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+`;

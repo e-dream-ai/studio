@@ -1,10 +1,15 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { formatSizeLabel, parseSize } from "../constants/size-options";
+import {
+  aspectRatioLabel,
+  formatSizeLabel,
+  parseSize,
+} from "../constants/size-options";
 import {
   Dropdown,
   OptionRow,
+  RatioLabel,
   RatioRect,
   Trigger,
   Wrapper,
@@ -36,6 +41,16 @@ const AspectRatioRect: React.FC<{
         height: Math.max(4, Math.round(parsed.height * scale)),
       }}
     />
+  );
+};
+
+const SizeLabel: React.FC<{ size: string }> = ({ size }) => {
+  const ratio = aspectRatioLabel(size);
+  return (
+    <>
+      {formatSizeLabel(size)}
+      {ratio ? <RatioLabel>{ratio}</RatioLabel> : null}
+    </>
   );
 };
 
@@ -119,7 +134,7 @@ export const SizeSelect: React.FC<Props> = ({ value, options, onChange }) => {
         aria-expanded={isOpen}
         onClick={toggleOpen}
       >
-        {formatSizeLabel(value)}
+        <SizeLabel size={value} />
         <AspectRatioRect size={value} box={TRIGGER_RECT} />
       </Trigger>
       {isOpen &&
@@ -136,7 +151,7 @@ export const SizeSelect: React.FC<Props> = ({ value, options, onChange }) => {
                   setMenuPosition(null);
                 }}
               >
-                {formatSizeLabel(s)}
+                <SizeLabel size={s} />
                 <AspectRatioRect size={s} box={OPTION_RECT} />
               </OptionRow>
             ))}

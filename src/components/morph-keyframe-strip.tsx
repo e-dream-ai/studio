@@ -15,6 +15,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { DreamCardProgress } from "@infinidream/shared/components/dream-progress/dream-progress";
 import { AlertTriangle, ArrowRight, Repeat, X } from "lucide-react";
 import { useMorphStore } from "@/stores/morph.store";
 import {
@@ -27,6 +28,7 @@ import { MorphKeyframeLightbox } from "./morph-keyframe-lightbox";
 import { CARD_THUMB } from "../utils/sized-image";
 import {
   FailedOverlay,
+  GenerationPlaceholder,
   UploadOverlay,
   UploadPercent,
   UploadRing,
@@ -94,6 +96,8 @@ function SortableKeyframe({
   const image = useMorphKeyframeImage(keyframe, CARD_THUMB);
   const uploading = keyframe.uploadStatus === "uploading";
   const failed = keyframe.uploadStatus === "failed";
+  const generatingUuid =
+    uploading && !keyframe.imageUrl ? keyframe.dreamUuid : undefined;
   const busy = uploading || failed;
 
   const {
@@ -115,7 +119,13 @@ function SortableKeyframe({
       $failed={failed}
       {...(busy ? undefined : { ...attributes, ...listeners })}
     >
-      {image.src ? (
+      {generatingUuid ? (
+        <GenerationPlaceholder title={keyframe.name}>
+          <DreamCardProgress
+            dream={{ uuid: generatingUuid, status: "queue" }}
+          />
+        </GenerationPlaceholder>
+      ) : image.src ? (
         <KeyframeImage
           src={image.src}
           alt={keyframe.name}
@@ -129,7 +139,9 @@ function SortableKeyframe({
         <KeyframeName>{keyframe.name}</KeyframeName>
       )}
 
-      {uploading ? <UploadProgress keyframe={keyframe} /> : null}
+      {uploading && !generatingUuid ? (
+        <UploadProgress keyframe={keyframe} />
+      ) : null}
       {failed ? (
         <FailedOverlay role="alert">
           <AlertTriangle size={16} strokeWidth={2.2} />
@@ -177,7 +189,13 @@ const stripHint = (count: number) => {
     : REORDER_HINT;
 };
 
-export function MorphKeyframeStrip({ children }: { children: ReactNode }) {
+export function MorphKeyframeStrip({
+  children,
+  onRemix,
+}: {
+  children: ReactNode;
+  onRemix: () => void;
+}) {
   const keyframes = useMorphStore((s) => s.keyframes);
   const loop = useMorphStore((s) => s.settings.loop);
   const ratio = useMorphStore((s) => s.settings.width / s.settings.height);
@@ -269,7 +287,11 @@ export function MorphKeyframeStrip({ children }: { children: ReactNode }) {
       </AddRow>
 
       {openId ? (
-        <MorphKeyframeLightbox openId={openId} onOpenChange={setOpenId} />
+        <MorphKeyframeLightbox
+          openId={openId}
+          onOpenChange={setOpenId}
+          onRemix={onRemix}
+        />
       ) : null}
     </KeyframeSection>
   );
