@@ -9,6 +9,7 @@ import {
   ClipName,
   EmptyState,
   PreviewColumn,
+  Section,
   SectionHeader,
   SegmentedControl,
   TextInput,
@@ -247,11 +248,27 @@ export const MorphEmpty = styled(EmptyState)`
   }
 `;
 
+export const SettingsFooter = styled(Section)`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 16px 40px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
 export const RenderBar = styled.div`
   display: flex;
+  align-self: start;
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
+
+  @media (max-width: 768px) {
+    grid-row: 1;
+  }
 
   @media (max-width: 480px) {
     gap: 12px;
@@ -263,7 +280,6 @@ export const RenderBar = styled.div`
 `;
 
 export const RenderSummary = styled(PanelSubtitle)`
-  margin-right: auto;
   line-height: 1.5;
   text-wrap: balance;
 `;
@@ -347,9 +363,15 @@ export const SettingsGrid = styled.div`
 
   @media (max-width: 768px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-    ${AdvancedDetails} & > :first-child {
-      grid-column: 1 / -1;
+  @media (min-width: 561px) and (max-width: 1240px) {
+    ${AdvancedDetails} & {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      & > :first-child {
+        grid-column: 1 / -1;
+      }
     }
   }
 

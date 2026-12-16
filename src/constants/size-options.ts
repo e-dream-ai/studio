@@ -53,8 +53,7 @@ export const aspectRatioLabel = (size: string): string | null => {
   if (drift > RATIO_TOLERANCE) {
     return null;
   }
-  const label = `${nearest[0]}:${nearest[1]}`;
-  return drift === 0 ? label : `≈${label}`;
+  return `${nearest[0]}:${nearest[1]}`;
 };
 
 export const clampSizeToAllowed = (
