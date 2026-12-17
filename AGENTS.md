@@ -12,7 +12,7 @@ It is one of three repos:
 | --------------------- | -------------------------------------------------------------------------- |
 | `e-dream-ai/studio`   | This app                                                                   |
 | `e-dream-ai/frontend` | The main app: feed, playlists, dreams, remote control, profile and sign-in |
-| `e-dream-ai/shared`   | `@infinidream/shared`, the npm package with the code both apps use         |
+| `e-dream-ai/shared`   | `@infinidream/shared`, the package with the code both apps use             |
 
 Studio and the main app run on different hosts and never import each other. Anything both need goes into `@infinidream/shared`.
 
@@ -44,6 +44,8 @@ CI (`.github/workflows/ci.yml`) runs these on every pull request and on pushes t
 4. `pnpm test:coverage`; the totals are on the run's page
 5. `pnpm build` (needs `VITE_FRONTEND_URL`)
 6. A smoke test: `pnpm serve` and load the home page on :4174
+7. `pnpm peers check`
+8. The `Build of shared` job: `package.json` points at `#build/main` and the lockfile pins a commit on it
 
 A commit hook (Husky + lint-staged) runs ESLint and Prettier on staged files.
 
@@ -68,9 +70,9 @@ tests/                        # All tests, in the same folders as the code they 
 ```
 
 - **Path alias:** `@/*` maps to `src/*`.
-- **pnpm settings** (dependency overrides, the trust policy, peer dependency rules, the release-age exemption for `@infinidream/shared`) are in `pnpm-workspace.yaml`, not in `package.json`. pnpm waits a day before it installs a newly published version of any other package. `trustPolicy: no-downgrade` refuses a version published with weaker provenance than an earlier version of the same package; `trustPolicyExclude` lists the exceptions that were checked by hand. Each override only raises the versions of one package that have a security advisory; `pnpm audit --fix` adds them.
+- **pnpm settings** (dependency overrides, the trust policy, peer dependency rules) are in `pnpm-workspace.yaml`, not in `package.json`. pnpm waits a day before it installs a newly published version of a package. `trustPolicy: no-downgrade` refuses a version published with weaker provenance than an earlier version of the same package; `trustPolicyExclude` lists the exceptions that were checked by hand. Each override only raises the versions of one package that have a security advisory; `pnpm audit --fix` adds them.
 - **Node:** `devEngines.runtime` in `package.json` makes pnpm download Node 26 and run the scripts with it, whatever Node is installed. The lockfile holds the exact version. npm and `npx` do not download it and stop with `EBADDEVENGINES` on any other Node version, so run tools with `pnpm exec <tool>`; the commit hook does.
-- **Vite:** `vite.config.ts` resolves the `@/` alias with `resolve.tsconfigPaths`. `legacy.inconsistentCjsInterop` is on because `@infinidream/shared` 0.2.0 default-imports `react-ga4` and `@ramonak/react-progress-bar` in a way Vite 8 only resolves with it; remove it once studio uses a later version of the package.
+- **Vite:** `vite.config.ts` resolves the `@/` alias with `resolve.tsconfigPaths`. `legacy.inconsistentCjsInterop` is on because `@infinidream/shared` default-imports `react-ga4` and `@ramonak/react-progress-bar` in a way Vite 8 only resolves with it; remove it once the package no longer does.
 - **Source maps:** a Cloudflare Pages build (`CF_PAGES=1`) that has `VITE_BUGSNAG_API_KEY` builds hidden source maps, uploads them to Bugsnag with the BugSnag CLI (`pnpm dlx`, the commit as app version) and deletes them from `dist`, so they are never served. Any other build makes no source maps. A failed upload prints a warning and does not fail the build.
 - **Tests:** they live in `tests/`, never next to the code. The test for `src/utils/image-names.ts` is `tests/utils/image-names.test.ts`. Tests import and mock the code with the `@/` alias. `pnpm type-check` does not cover them.
 - **Routes:** studio lives at the root of its host. `/` is the projects page, `/:editorId` a new project and `/:editorId/:projectUuid` an open one. The paths come from `STUDIO_ROUTES`, `buildStudioEditorPath` and `buildStudioProjectPath` in `@infinidream/shared/constants/routes.constants`.
@@ -88,11 +90,12 @@ tests/                        # All tests, in the same folders as the code they 
 
 ## Shared package (`@infinidream/shared`)
 
-API hooks, auth, socket, providers, UI components, styles and translations. Its source, conventions and own `AGENTS.md` are in the `e-dream-ai/shared` repo. Studio installs it from npm at an exact version.
+API hooks, auth, socket, providers, UI components, styles and translations. Its source, conventions and own `AGENTS.md` are in the `e-dream-ai/shared` repo. Studio installs the compiled build from GitHub (`github:e-dream-ai/shared#build/main`), and the lockfile pins the exact build commit.
 
 - Import it by deep path to a module: `@infinidream/shared/api/auth/useLogout`. There are no barrel or `index.ts` files.
-- **Changing shared code:** change it in the `shared` repo. Every merge to its `main` publishes the next patch version to npm. Then run `pnpm up @infinidream/shared --latest` here.
-- **Trying a change before it is published:** run `pnpm build` in a local clone of `shared` and link it with `pnpm link ../shared`. Run `pnpm build` in `shared` after each change, and undo the link with `pnpm install` before committing.
+- **Changing shared code:** change it in the `shared` repo. A merge to its `main` updates `build/main`. Then take it here with `pnpm up @infinidream/shared`. To try an unmerged branch, use `#build/<branch>`; CI does not let that be merged. The `Build of shared` job allows only `#build/main`, plus `#build/hotfix/*` in a pull request into `main` that does not come from `stage`, and it checks that the commit the lockfile pins is on that build branch. After a hotfix, merge `main` back into `stage` and run `pnpm add "github:e-dream-ai/shared#build/main"` there before the next release.
+- **Working on both at once:** run `SHARED_LOCAL=1 pnpm dev` with `shared` cloned next to this repo and its dependencies installed. Vite reads `../shared/src` and dedupes the peers of `shared` (the `localShared` plugin in `vite.config.ts`, which is active only in the dev server). Builds never use it, and type checks still see the installed package.
+- **Peers of `shared`** (React, React DOM, React Query and so on) have exact versions, the same in `shared` and both apps. Upgrade them in `shared` first. `pnpm peers check` in CI fails on a mismatch; Dependabot ignores them here.
 - **Image encoding worker:** `src/shared-config.ts` imports the package's worker with Vite's `?worker` suffix (`@infinidream/shared/utils/image-encode/image-encode.worker?worker`) and passes `createImageEncodeWorker` to `configureShared()`. The package never creates the worker itself, so Vite pre-bundles it like any other dependency. Without the factory, images upload without being resized to WebP. `vite.config.ts` sets `worker.format` to `es` (the worker loads its encoder with a dynamic import) and keeps `@jsquash/webp` out of pre-bundling, as jSquash asks.
 - The package reads no `VITE_` variables. `src/shared-config.ts` passes them: `configureSharedFromEnv()` (API and socket URLs, version, environment, image encoding worker) and `TELEMETRY_KEYS` for `startTelemetry()`.
 - **Bootstrap:** `main.tsx` calls `configureSharedFromEnv()` first, then `initI18n()` and `startTelemetry()`, which returns the error boundary, and renders `StyledProvider` and `OfflineHandler`. `app.tsx` renders `ToastRoot` and `SharedProviders`, which owns the order of the query client, auth, modal root, permissions, socket, desktop presence and job progress providers. Studio passes `onLogin`, `onLogoutSuccess`, `onUnauthorized` and `mainAppOrigin`.
