@@ -51,7 +51,7 @@ pnpm lint
 pnpm prettier:check
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint, type check, Prettier, tests and a build on every pull request and on pushes to `main` and `stage`.
+CI (`.github/workflows/ci.yml`) runs lint, type check, Prettier, tests and a build on every pull request and on pushes to `main` and `stage`. It also checks the peer dependency versions and which build of `shared` is installed.
 
 ## Shared code
 
@@ -73,7 +73,9 @@ Vite then reads `../shared/src`, and edits there show in the browser by themselv
 pnpm add "github:e-dream-ai/shared#build/<branch>"
 ```
 
-Once `shared` is merged, switch back with `pnpm add "github:e-dream-ai/shared#build/main"`. CI does not let a feature build be merged.
+Once `shared` is merged, switch back with `pnpm add "github:e-dream-ai/shared#build/main"`. CI does not let a feature build be merged, and it checks that the lockfile pins a commit of `build/main`.
+
+**Urgent production fix:** when `shared`'s `main` has changes that are not ready, branch `hotfix/xyz` in `shared` from the commit production uses, and open a pull request into `main` here with `pnpm add "github:e-dream-ai/shared#build/hotfix/xyz"`. CI allows a hotfix build only in a pull request into `main` that does not come from `stage`. Afterwards merge the fix into `shared`'s `main`, merge `main` back into `stage` here, and switch `stage` back to `#build/main` before the next release.
 
 React, React Query and the other peer dependencies of `shared` have exact versions, the same in `shared` and both apps. Upgrade them in `shared` first, then here together with the new build.
 
