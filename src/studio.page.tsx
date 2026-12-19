@@ -16,6 +16,7 @@ import {
   STUDIO_MODE_LABELS,
 } from "@infinidream/shared/constants/studio-modes";
 import type { StudioMode } from "@infinidream/shared/types/flow.types";
+import { StudioFooter } from "./components/studio-footer";
 import { StudioTabs } from "./components/studio-tabs";
 import { ProjectBar } from "./components/project-bar";
 import { SaveStatus } from "./components/save-status";
@@ -69,6 +70,7 @@ import {
   BackButton,
   HeaderSpacer,
   StudioBody,
+  StudioContent,
   StudioFrame,
   EnhanceFrame,
   EditorBadge,
@@ -274,41 +276,44 @@ const StudioEditor: React.FC<{ mode: StudioMode }> = ({ mode }) => {
 
       <StudioEditLockContext.Provider value={editLock}>
         <StudioBody>
-          {missing ? (
-            <ProjectUnavailable />
-          ) : (
-            <Suspense fallback={<StudioSkeleton />}>
-              {mode === "flow" && <FlowBuilder />}
-              {mode === "action" && (
-                <StudioFrame>
-                  <StudioTabs />
-                  <EditLock>
-                    {activeTab === "images" && <ImagesTab />}
-                    {activeTab === "actions" && <ActionsTab />}
-                  </EditLock>
-                  {activeTab === "generate" && <GenerateTab />}
-                </StudioFrame>
-              )}
-              {mode === "deforum" && <DeforumApp />}
-              {mode === "morph" && <MorphApp />}
-              {isEnhance && (
-                <EnhanceFrame>
-                  <EditLock>
-                    <EnhanceApp
-                      playlist={sync.playlist}
-                      onCreated={sync.attachPlaylist}
-                    />
-                  </EditLock>
-                </EnhanceFrame>
-              )}
-            </Suspense>
-          )}
+          <StudioContent>
+            {missing ? (
+              <ProjectUnavailable />
+            ) : (
+              <Suspense fallback={<StudioSkeleton />}>
+                {mode === "flow" && <FlowBuilder />}
+                {mode === "action" && (
+                  <StudioFrame>
+                    <StudioTabs />
+                    <EditLock>
+                      {activeTab === "images" && <ImagesTab />}
+                      {activeTab === "actions" && <ActionsTab />}
+                    </EditLock>
+                    {activeTab === "generate" && <GenerateTab />}
+                  </StudioFrame>
+                )}
+                {mode === "deforum" && <DeforumApp />}
+                {mode === "morph" && <MorphApp />}
+                {isEnhance && (
+                  <EnhanceFrame>
+                    <EditLock>
+                      <EnhanceApp
+                        playlist={sync.playlist}
+                        onCreated={sync.attachPlaylist}
+                      />
+                    </EditLock>
+                  </EnhanceFrame>
+                )}
+              </Suspense>
+            )}
 
-          {sync.status === "loading" ? (
-            <BodyOverlay>
-              <StudioSkeleton />
-            </BodyOverlay>
-          ) : null}
+            {sync.status === "loading" ? (
+              <BodyOverlay>
+                <StudioSkeleton />
+              </BodyOverlay>
+            ) : null}
+          </StudioContent>
+          <StudioFooter />
         </StudioBody>
       </StudioEditLockContext.Provider>
 

@@ -7,6 +7,7 @@ import { usePrefetchEditorProject } from "@infinidream/shared/api/editor-project
 import { preloadEditor } from "./components/lazy-editors";
 import { NewProjectMenu } from "./components/new-project-menu";
 import { ProjectControls } from "./components/project-controls";
+import { StudioFooter } from "./components/studio-footer";
 import { ProjectThumbnail } from "./components/project-thumbnail";
 import { ArchivedProjectDialog } from "./components/archived-project-dialog";
 import { useStudioProjectArchive } from "./hooks/useStudioProjectArchive";
@@ -219,6 +220,8 @@ export const StudioProjectsPage: React.FC = () => {
           </Grid>
         ) : null}
       </Body>
+
+      <StudioFooter />
 
       {selected ? (
         <ArchivedProjectDialog
