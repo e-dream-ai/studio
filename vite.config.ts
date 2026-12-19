@@ -25,11 +25,9 @@ const readPackage = (dir: string) =>
     JSON.parse(readFileSync(join(dir, "package.json"), "utf8")),
   );
 
-const commitRef = () => {
+const git = (...args: string[]) => {
   try {
-    return execFileSync("git", ["rev-parse", "--short", "HEAD"], {
-      stdio: ["ignore", "pipe", "ignore"],
-    })
+    return execFileSync("git", args, { stdio: ["ignore", "pipe", "ignore"] })
       .toString()
       .trim();
   } catch {
@@ -141,7 +139,7 @@ const localShared = (): Plugin => ({
 
 // https://vitejs.dev/config/
 export default defineConfig((env) => {
-  const version = commitRef();
+  const version = git("rev-parse", "--short", "HEAD");
   const bugsnagKey = bugsnagKeyFor(env);
 
   return {
@@ -159,6 +157,12 @@ export default defineConfig((env) => {
     ],
     define: {
       "import.meta.env.VITE_COMMIT_REF": JSON.stringify(version),
+      "import.meta.env.VITE_BRANCH": JSON.stringify(
+        process.env.CF_PAGES_BRANCH ?? git("rev-parse", "--abbrev-ref", "HEAD"),
+      ),
+      "import.meta.env.VITE_BUILD_DATE": JSON.stringify(
+        new Date().toISOString(),
+      ),
       "import.meta.env.VITE_FRONTEND_URL": JSON.stringify(mainAppOrigin(env)),
     },
   };
