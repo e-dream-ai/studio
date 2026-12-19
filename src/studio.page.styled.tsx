@@ -139,7 +139,19 @@ export const NewSessionButton = styled.button`
 
 export const StudioBody = styled.div`
   flex: 1;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
+  width: 100%;
+
+  > footer {
+    flex-shrink: 0;
+  }
+`;
+
+/** Fills the body, so the footer is at the bottom when an editor is short. */
+export const StudioContent = styled.div`
+  flex: 1 0 auto;
   width: 100%;
   padding: 1.5rem 20px;
   position: relative;

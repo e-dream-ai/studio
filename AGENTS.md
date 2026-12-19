@@ -128,7 +128,7 @@ All browser-accessible variables use the `VITE_` prefix. Locally they come from 
 | `VITE_GTM_ID`            | Google Tag Manager                                                         |
 
 - A build fails when `VITE_FRONTEND_URL` is missing or is not an http(s) URL. The dev and preview servers fall back to `http://localhost:5173`.
-- `vite.config.ts` also injects `VITE_COMMIT_REF` (the short git commit) at build time; the package sends it as the client version.
+- `vite.config.ts` also injects `VITE_COMMIT_REF` (the short git commit), `VITE_BRANCH` and `VITE_BUILD_DATE` at build time. The package sends the commit as the client version, and the footer (`components/studio-footer`) shows all three.
 - The local backend only accepts requests from origins it knows, so it needs `STUDIO_URL=http://localhost:5174` in its env.
 - Build modes are `development`, `stage` and `prod` (not "production"). The build scripts set `NODE_ENV=production` for `vite build`, so a `NODE_ENV` in `.env` or in the hosting's variables cannot ship React's development build.
 
