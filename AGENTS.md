@@ -27,7 +27,8 @@ pnpm serve           # preview the build on :4174
 pnpm test            # vitest, single run
 pnpm test:watch
 pnpm test:coverage   # details in coverage/index.html
-pnpm type-check      # the app and the Vite/Vitest configs
+pnpm test:e2e        # build the app and open its pages in a browser
+pnpm type-check      # the app, the browser tests and the Vite/Vitest configs
 pnpm lint
 pnpm lint:fix
 pnpm prettier:check
@@ -42,12 +43,21 @@ CI (`.github/workflows/ci.yml`) runs these on every pull request and on pushes t
 2. `pnpm type-check`
 3. `pnpm prettier:check`
 4. `pnpm test:coverage`; the totals are on the run's page
-5. `pnpm build` (needs `VITE_FRONTEND_URL`)
-6. A smoke test: `pnpm serve` and load the home page on :4174
-7. `pnpm peers check`
-8. The `Build of shared` job: `package.json` points at `#build/main` and the lockfile pins a commit on it
+5. `pnpm test:e2e`: the production build and the browser smoke test
+6. `pnpm peers check`
+7. The `Build of shared` job: `package.json` points at `#build/main` and the lockfile pins a commit on it
 
 A commit hook (Husky + lint-staged) runs ESLint and Prettier on staged files.
+
+## Browser smoke test
+
+`e2e/smoke.e2e.ts` opens the projects page and every editor in Chromium with Playwright. `playwright.config.ts` makes the production build, serves it on :4174 and sets the variables the build needs, so local `.env` values are not used. No backend is involved: `e2e/fixtures.ts` answers every request from `e2e/api-responses.ts` and `e2e/sample-data.ts`. The `frontend` repo has the same setup for its pages.
+
+- Run `pnpm exec playwright install chromium` once before the first local run. Port 4174 must be free.
+- A test fails when the page throws, logs a console error or sends a request without a mock. The failure names the request; add its response to `e2e/api-responses.ts`.
+- The router catches render crashes, so each test must look for something only the working page shows.
+- The sample data is fixed, so these tests do not notice when the real API changes.
+- When a test fails in CI, the run has a `smoke-test-traces` artifact. Open a trace with `pnpm exec playwright show-trace <trace.zip>`.
 
 ## Layout
 
@@ -66,7 +76,8 @@ src/
 ├── constants/
 └── utils/
 
-tests/                        # All tests, in the same folders as the code they cover
+tests/                        # Unit tests, in the same folders as the code they cover
+e2e/                          # The browser smoke test
 ```
 
 - **Path alias:** `@/*` maps to `src/*`.
@@ -74,7 +85,7 @@ tests/                        # All tests, in the same folders as the code they 
 - **Node:** `devEngines.runtime` in `package.json` makes pnpm download Node 26 and run the scripts with it, whatever Node is installed. The lockfile holds the exact version. npm and `npx` do not download it and stop with `EBADDEVENGINES` on any other Node version, so run tools with `pnpm exec <tool>`; the commit hook does.
 - **Vite:** `vite.config.ts` resolves the `@/` alias with `resolve.tsconfigPaths`. `legacy.inconsistentCjsInterop` is on because `@infinidream/shared` default-imports `react-ga4` and `@ramonak/react-progress-bar` in a way Vite 8 only resolves with it; remove it once the package no longer does.
 - **Source maps:** a Cloudflare Pages build (`CF_PAGES=1`) that has `VITE_BUGSNAG_API_KEY` builds hidden source maps, uploads them to Bugsnag with the BugSnag CLI (`pnpm dlx`, the commit as app version) and deletes them from `dist`, so they are never served. Any other build makes no source maps. A failed upload prints a warning and does not fail the build.
-- **Tests:** they live in `tests/`, never next to the code. The test for `src/utils/image-names.ts` is `tests/utils/image-names.test.ts`. Tests import and mock the code with the `@/` alias. `pnpm type-check` does not cover them.
+- **Unit tests:** they live in `tests/`, never next to the code. The test for `src/utils/image-names.ts` is `tests/utils/image-names.test.ts`. Tests import and mock the code with the `@/` alias. `pnpm type-check` does not cover them.
 - **Routes:** studio lives at the root of its host. `/` is the projects page, `/:editorId` a new project and `/:editorId/:projectUuid` an open one. The paths come from `STUDIO_ROUTES`, `buildStudioEditorPath` and `buildStudioProjectPath` in `@infinidream/shared/constants/routes.constants`.
 - **Sign-in:** studio has no sign-in pages. `StudioGuard` (`src/routes/studio-guard.tsx`) sends a logged-out visitor to the main app's `/signin?returnTo=<studio URL>` and a non-creator to the main app's home. The main app sends the user back after login. If studio is still logged out right after coming back, it shows a sign-in prompt and does not redirect again (`src/routes/main-app.ts`).
 - **Links to main-app pages** (dream, playlist, profile, home): use `MainAppLink` from the shared package, not React Router's `Link`. Studio passes `VITE_FRONTEND_URL` to `SharedProviders` as `mainAppOrigin`, which makes `MainAppLink` render an absolute link. Use `Link` only for studio's own routes.
