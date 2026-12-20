@@ -21,11 +21,7 @@ import { EDITOR_STATE_SCHEMA_VERSION } from "../utils/editor-project-state";
 export const SAVE_DEBOUNCE_MS = 2000;
 
 export type ProjectSyncStatus =
-  | "idle"
-  | "loading"
-  | "saving"
-  | "saved"
-  | "error";
+  "idle" | "loading" | "saving" | "saved" | "error";
 
 export const UNTITLED_PROJECT_NAME = "Untitled";
 

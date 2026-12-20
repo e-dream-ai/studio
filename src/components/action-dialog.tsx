@@ -153,7 +153,7 @@ function ActionEditor({
     const option =
       loraKey === originalLoraKey
         ? undefined
-        : loraOptions.find((o) => o.key === loraKey) ?? NO_LORA_OPTION;
+        : (loraOptions.find((o) => o.key === loraKey) ?? NO_LORA_OPTION);
     const loraChange = option
       ? {
           highNoiseLoras: [...option.highNoiseLoras],

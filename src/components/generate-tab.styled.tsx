@@ -332,11 +332,7 @@ export const GridCell = styled.td<{
 `;
 
 export type CellTone =
-  | "skipped"
-  | "planned"
-  | "rendering"
-  | "rendered"
-  | "failed";
+  "skipped" | "planned" | "rendering" | "rendered" | "failed";
 
 const TILE_BORDER: Record<CellTone, string> = {
   skipped: FLOW.border,
@@ -858,11 +854,8 @@ export const PreviewPlaceholder = styled.div`
   width: 100%;
   border: 1px solid ${FLOW.border};
   border-radius: ${FLOW.radiusSm};
-  background: radial-gradient(
-      ellipse at 50% 45%,
-      ${FLOW.accentGlow},
-      transparent 70%
-    ),
+  background:
+    radial-gradient(ellipse at 50% 45%, ${FLOW.accentGlow}, transparent 70%),
     ${FLOW.bg};
   color: ${FLOW.textMuted};
   font-family: ${FLOW.fontFamily};

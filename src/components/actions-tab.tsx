@@ -139,7 +139,7 @@ export const ActionsTab: React.FC = () => {
   const columns = useMemo(() => actionColumns(actions), [actions]);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const confirmRemoveCount = confirmRemoveId
-    ? clipCounts.get(confirmRemoveId) ?? 0
+    ? (clipCounts.get(confirmRemoveId) ?? 0)
     : 0;
 
   // An action in use takes its clips with it, so that asks first.

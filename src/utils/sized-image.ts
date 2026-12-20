@@ -31,4 +31,4 @@ const isWorkerSigned = (url: string) => {
  * local blob preview, another host — comes back untouched.
  */
 export const sizedImageUrl = (url: string, size: ResizeOptions) =>
-  isWorkerSigned(url) ? generateCloudflareImageURL(url, size) ?? url : url;
+  isWorkerSigned(url) ? (generateCloudflareImageURL(url, size) ?? url) : url;

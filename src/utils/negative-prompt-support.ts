@@ -1,8 +1,7 @@
 import type { ModelCatalogEntry } from "@infinidream/shared/types/model.types";
 
 type NegativePromptSupport =
-  | { enabled: true; hint: null }
-  | { enabled: false; hint: string };
+  { enabled: true; hint: null } | { enabled: false; hint: string };
 
 export const resolveNegativePromptSupport = (
   models: ModelCatalogEntry[],
