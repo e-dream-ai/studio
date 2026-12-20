@@ -87,7 +87,7 @@ export const firstMorphPromptOf = (
 ): string =>
   settings.promptMode === "shared"
     ? settings.prompt.trim()
-    : keyframes.find(({ prompt }) => prompt.trim())?.prompt.trim() ?? "";
+    : (keyframes.find(({ prompt }) => prompt.trim())?.prompt.trim() ?? "");
 
 export const toTakeKeyframes = (
   keyframes: readonly MorphKeyframe[],

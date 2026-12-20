@@ -19,16 +19,14 @@ const POLL_INTERVAL_MS = 3000;
  */
 export function useDreamSegments(uuids: readonly string[]): CrossfadeSegment[] {
   const dreamQueries = useQueries({
-    queries: uuids.map(
-      (uuid): DreamQueryOptions => ({
-        ...dreamQuery(uuid),
-        select: selectDream,
-        staleTime: Infinity,
-        refetchInterval: (query) =>
-          query.state.data?.data?.dream?.video ? false : POLL_INTERVAL_MS,
-        refetchIntervalInBackground: false,
-      }),
-    ),
+    queries: uuids.map((uuid): DreamQueryOptions => ({
+      ...dreamQuery(uuid),
+      select: selectDream,
+      staleTime: Infinity,
+      refetchInterval: (query) =>
+        query.state.data?.data?.dream?.video ? false : POLL_INTERVAL_MS,
+      refetchIntervalInBackground: false,
+    })),
   });
 
   const segments = dreamsToSegments(

@@ -181,10 +181,12 @@ function deriveTransitions(
     // Use real frame IDs — map __loop__ back to the first frame's ID
     const fromId =
       from.id === LOOP_FRAME_ID
-        ? referenceFramesWithLoop[0]?.id ?? from.id
+        ? (referenceFramesWithLoop[0]?.id ?? from.id)
         : from.id;
     const toId =
-      to.id === LOOP_FRAME_ID ? referenceFramesWithLoop[0]?.id ?? to.id : to.id;
+      to.id === LOOP_FRAME_ID
+        ? (referenceFramesWithLoop[0]?.id ?? to.id)
+        : to.id;
     pairs.push({ fromId, toId });
   }
 
@@ -430,7 +432,7 @@ export const useFlowStore = create<FlowStoreState>()((set, get) => ({
       const next = stepLightboxIndex(current, delta, s.referenceFrames.length);
       return {
         frameLightboxId:
-          next === null ? null : s.referenceFrames[next]?.id ?? null,
+          next === null ? null : (s.referenceFrames[next]?.id ?? null),
       };
     }),
 

@@ -121,9 +121,11 @@ export function TransitionSettingsPanel({
 
   const isPerTransition = selectedIndices.length > 0;
   const selectionCount = selectedIndices.length;
-  const primaryIndex = isPerTransition ? selectedIndices.at(-1) ?? null : null;
+  const primaryIndex = isPerTransition
+    ? (selectedIndices.at(-1) ?? null)
+    : null;
   const selectedTransition =
-    primaryIndex !== null ? transitions[primaryIndex] ?? null : null;
+    primaryIndex !== null ? (transitions[primaryIndex] ?? null) : null;
 
   const current = selectedTransition?.settings ?? DEFAULT_TRANSITION_SETTINGS;
   const currentPrompt = current.prompt;
