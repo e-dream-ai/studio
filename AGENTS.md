@@ -57,7 +57,7 @@ A commit hook (Husky + lint-staged) runs ESLint and Prettier on staged files.
 - A test fails when the page throws, logs a console error or sends a request without a mock. The failure names the request; add its response to `e2e/api-responses.ts`.
 - The router catches render crashes, so each test must look for something only the working page shows.
 - The sample data is fixed, so these tests do not notice when the real API changes.
-- When a test fails in CI, the run has a `smoke-test-traces` artifact. Open a trace with `pnpm exec playwright show-trace <trace.zip>`.
+- When a test fails in CI, the run has a `smoke-test-traces-attempt-<n>` artifact, one per attempt, kept for 7 days. Open a trace with `pnpm exec playwright show-trace <trace.zip>`.
 
 ## Layout
 
