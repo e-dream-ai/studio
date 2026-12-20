@@ -42,7 +42,7 @@ export function TransitionHistory() {
   // Restoring a take rewrites one position's settings, so it only makes sense
   // against a single transition. With several selected there is no "this one".
   const index =
-    selectedIndices.length === 1 ? selectedIndices[0] ?? null : null;
+    selectedIndices.length === 1 ? (selectedIndices[0] ?? null) : null;
   const transition = index === null ? undefined : transitions[index];
 
   const entries = useMemo(
@@ -55,19 +55,17 @@ export function TransitionHistory() {
   );
 
   const dreamQueries = useQueries({
-    queries: entries.map(
-      (entry): DreamQueryOptions => ({
-        ...dreamQuery(entry.dreamUuid),
-        select: selectDream,
-        staleTime: Infinity,
-        // A just-finished dream has no filmstrip until the video service has
-        // run. Read the unselected response: the cache holds what the query
-        // function returned, not what `select` derived.
-        refetchInterval: (query) =>
-          query.state.data?.data?.dream?.filmstrip?.length ? false : 5000,
-        refetchIntervalInBackground: false,
-      }),
-    ),
+    queries: entries.map((entry): DreamQueryOptions => ({
+      ...dreamQuery(entry.dreamUuid),
+      select: selectDream,
+      staleTime: Infinity,
+      // A just-finished dream has no filmstrip until the video service has
+      // run. Read the unselected response: the cache holds what the query
+      // function returned, not what `select` derived.
+      refetchInterval: (query) =>
+        query.state.data?.data?.dream?.filmstrip?.length ? false : 5000,
+      refetchIntervalInBackground: false,
+    })),
   });
 
   // Takes run oldest-to-newest, so the current one is usually rightmost — and
@@ -90,7 +88,7 @@ export function TransitionHistory() {
   const frameName = (id: string) =>
     id === LOOP_FRAME_ID
       ? `${referenceFrames[0]?.name ?? "Unknown frame"} (loop)`
-      : referenceFrames.find((f) => f.id === id)?.name ?? "Unknown frame";
+      : (referenceFrames.find((f) => f.id === id)?.name ?? "Unknown frame");
 
   return (
     <HistoryInline>

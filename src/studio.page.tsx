@@ -127,7 +127,7 @@ const StudioEditor: React.FC<{ mode: StudioMode }> = ({ mode }) => {
   const setEnhanceName = useEnhanceStore((s) => s.setNameOverride);
   const enhanceDraftName = useEnhanceStore((s) => s.nameOverride);
   const projectName =
-    isEnhance && !sync.playlist ? enhanceDraftName ?? "" : playlistSave.name;
+    isEnhance && !sync.playlist ? (enhanceDraftName ?? "") : playlistSave.name;
 
   const setPlaylistName = playlistSave.setName;
   const handleRename = useCallback(

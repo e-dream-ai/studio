@@ -10,8 +10,10 @@ import {
 
 type DeforumScheduleParam = (typeof DEFORUM_SCHEDULE_FIELDS)[number]["param"];
 
-export interface DeforumAlgoParams
-  extends Record<DeforumScheduleParam, string> {
+export interface DeforumAlgoParams extends Record<
+  DeforumScheduleParam,
+  string
+> {
   infinidream_algorithm: "deforum";
   width: number;
   height: number;

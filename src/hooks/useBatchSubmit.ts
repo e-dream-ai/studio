@@ -131,10 +131,7 @@ export const useBatchSubmit = () => {
               },
               status:
                 (dream.status as
-                  | "queue"
-                  | "processing"
-                  | "processed"
-                  | "failed") || "queue",
+                  "queue" | "processing" | "processed" | "failed") || "queue",
             });
             jobsAdded++;
           }),

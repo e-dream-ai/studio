@@ -113,18 +113,16 @@ export function ClipHistory({
     : undefined;
 
   const dreamQueries = useQueries({
-    queries: historyJobs.map(
-      (job): DreamQueryOptions => ({
-        ...dreamQuery(job.dreamUuid),
-        select: selectDream,
-        staleTime: Infinity,
-        // Read the unselected response: the cache holds what the query
-        // function returned, not what `select` derived.
-        refetchInterval: (query) =>
-          query.state.data?.data?.dream?.filmstrip?.length ? false : 5000,
-        refetchIntervalInBackground: false,
-      }),
-    ),
+    queries: historyJobs.map((job): DreamQueryOptions => ({
+      ...dreamQuery(job.dreamUuid),
+      select: selectDream,
+      staleTime: Infinity,
+      // Read the unselected response: the cache holds what the query
+      // function returned, not what `select` derived.
+      refetchInterval: (query) =>
+        query.state.data?.data?.dream?.filmstrip?.length ? false : 5000,
+      refetchIntervalInBackground: false,
+    })),
   });
 
   const imageNames = useMemo(
