@@ -37,7 +37,7 @@ describe("flow store", () => {
         name: "nebula",
       });
       expect(useFlowStore.getState().referenceFrames).toHaveLength(1);
-      expect(useFlowStore.getState().referenceFrames[0].name).toBe("nebula");
+      expect(useFlowStore.getState().referenceFrames[0]?.name).toBe("nebula");
     });
 
     it("removes a frame by id", () => {
@@ -57,7 +57,7 @@ describe("flow store", () => {
       useFlowStore.getState().removeReferenceFrame("frame-1");
       const frames = useFlowStore.getState().referenceFrames;
       expect(frames).toHaveLength(1);
-      expect(frames[0].id).toBe("frame-2");
+      expect(frames[0]?.id).toBe("frame-2");
     });
 
     it("removes loop frames when filtering (loop frames are derived)", () => {
@@ -148,10 +148,10 @@ describe("flow store", () => {
       store.setLoop(true);
       const result = useFlowStore.getState().referenceFramesWithLoop();
       expect(result).toHaveLength(3);
-      expect(result[2].isLoopFrame).toBe(true);
-      expect(result[2].keyframeUuid).toBe("uuid-1");
-      expect(result[2].imageUrl).toBe("https://example.com/1.jpg");
-      expect(result[2].name).toBe("nebula");
+      expect(result[2]?.isLoopFrame).toBe(true);
+      expect(result[2]?.keyframeUuid).toBe("uuid-1");
+      expect(result[2]?.imageUrl).toBe("https://example.com/1.jpg");
+      expect(result[2]?.name).toBe("nebula");
     });
 
     it("returns empty when no reference frames even with loop on", () => {
@@ -213,11 +213,11 @@ describe("Phase 1: transitions", () => {
 
       const { transitions } = useFlowStore.getState();
       expect(transitions).toHaveLength(2);
-      expect(transitions[0].fromFrameId).toBe("a");
-      expect(transitions[0].toFrameId).toBe("b");
-      expect(transitions[0].status).toBe("idle");
-      expect(transitions[1].fromFrameId).toBe("b");
-      expect(transitions[1].toFrameId).toBe("c");
+      expect(transitions[0]?.fromFrameId).toBe("a");
+      expect(transitions[0]?.toFrameId).toBe("b");
+      expect(transitions[0]?.status).toBe("idle");
+      expect(transitions[1]?.fromFrameId).toBe("b");
+      expect(transitions[1]?.toFrameId).toBe("c");
     });
 
     it("creates no transitions with fewer than 2 reference frames", () => {
@@ -241,9 +241,9 @@ describe("Phase 1: transitions", () => {
       // Recompute should preserve state
       store.recomputeTransitions();
       const { transitions } = useFlowStore.getState();
-      expect(transitions[0].dreamUuid).toBe("dream-abc");
-      expect(transitions[0].status).toBe("processed");
-      expect(transitions[0].settings.prompt).toBe("custom prompt");
+      expect(transitions[0]?.dreamUuid).toBe("dream-abc");
+      expect(transitions[0]?.status).toBe("processed");
+      expect(transitions[0]?.settings.prompt).toBe("custom prompt");
     });
 
     it("adds loop transition with real frame IDs when loop enabled", () => {
@@ -257,8 +257,8 @@ describe("Phase 1: transitions", () => {
       const { transitions } = useFlowStore.getState();
       expect(transitions).toHaveLength(3);
       // Loop transition: last → first, using real IDs
-      expect(transitions[2].fromFrameId).toBe("c");
-      expect(transitions[2].toFrameId).toBe("a");
+      expect(transitions[2]?.fromFrameId).toBe("c");
+      expect(transitions[2]?.toFrameId).toBe("a");
     });
 
     it("removes loop transition when loop disabled", () => {
@@ -285,6 +285,7 @@ describe("Phase 1: transitions", () => {
       store.setTransitionSettings([0], { duration: 8, prompt: "swirl" });
 
       const t = useFlowStore.getState().transitions[0];
+      expect.assert(t);
       expect(t.settings.duration).toBe(8);
       expect(t.settings.prompt).toBe("swirl");
     });
@@ -304,10 +305,11 @@ describe("Phase 1: transitions", () => {
       store.addReferenceFrame(makeKf("a"));
       store.addReferenceFrame(makeKf("b"));
       store.recomputeTransitions();
-      const before = useFlowStore.getState().transitions[0].settings;
+      const before = useFlowStore.getState().transitions[0]?.settings;
       store.setTransitionSettings([0], { seed: 7 });
 
-      const after = useFlowStore.getState().transitions[0].settings;
+      const after = useFlowStore.getState().transitions[0]?.settings;
+      expect.assert(before && after);
       expect(after.seed).toBe(7);
       expect(after.prompt).toBe(before.prompt);
       expect(after.model).toBe(before.model);
@@ -322,8 +324,8 @@ describe("Phase 1: transitions", () => {
       store.setTransitionSettings([0], { prompt: "only me" });
 
       const { transitions } = useFlowStore.getState();
-      expect(transitions[0].settings.prompt).toBe("only me");
-      expect(transitions[1].settings.prompt).toBe(
+      expect(transitions[0]?.settings.prompt).toBe("only me");
+      expect(transitions[1]?.settings.prompt).toBe(
         DEFAULT_TRANSITION_SETTINGS.prompt,
       );
     });
@@ -444,7 +446,7 @@ describe("Phase 1: transitions", () => {
       store.addReferenceFrame(makeKf("a"));
       store.addReferenceFrame(makeKf("b"));
       store.recomputeTransitions();
-      expect(useFlowStore.getState().transitions[0].settings).toEqual(
+      expect(useFlowStore.getState().transitions[0]?.settings).toEqual(
         DEFAULT_TRANSITION_SETTINGS,
       );
     });
@@ -461,8 +463,8 @@ describe("Phase 1: transitions", () => {
 
       const { transitions } = useFlowStore.getState();
       expect(transitions).toHaveLength(2);
-      expect(transitions[1].settings.prompt).toBe("swirl");
-      expect(transitions[1].settings.duration).toBe(8);
+      expect(transitions[1]?.settings.prompt).toBe("swirl");
+      expect(transitions[1]?.settings.duration).toBe(8);
     });
 
     it("copies, so editing the new one does not touch its source", () => {
@@ -476,8 +478,8 @@ describe("Phase 1: transitions", () => {
 
       store.setTransitionSettings([1], { prompt: "drift" });
       const { transitions } = useFlowStore.getState();
-      expect(transitions[0].settings.prompt).toBe("swirl");
-      expect(transitions[1].settings.prompt).toBe("drift");
+      expect(transitions[0]?.settings.prompt).toBe("swirl");
+      expect(transitions[1]?.settings.prompt).toBe("drift");
     });
 
     it("takes the new neighbour's settings for a frame inserted in the middle", () => {
@@ -495,14 +497,14 @@ describe("Phase 1: transitions", () => {
 
       const { transitions } = useFlowStore.getState();
       expect(transitions).toHaveLength(3);
-      expect(transitions[0].settings.prompt).toBe(
+      expect(transitions[0]?.settings.prompt).toBe(
         DEFAULT_TRANSITION_SETTINGS.prompt,
       );
-      expect(transitions[1].settings.prompt).toBe(
-        transitions[0].settings.prompt,
+      expect(transitions[1]?.settings.prompt).toBe(
+        transitions[0]?.settings.prompt,
       );
       // b -> c survived untouched.
-      expect(transitions[2].settings.prompt).toBe("second");
+      expect(transitions[2]?.settings.prompt).toBe("second");
     });
   });
 
@@ -515,6 +517,7 @@ describe("Phase 1: transitions", () => {
       store.updateTransitionStatus(0, "processing", 50);
 
       const t = useFlowStore.getState().transitions[0];
+      expect.assert(t);
       expect(t.status).toBe("processing");
       expect(t.progress).toBe(50);
     });
@@ -525,7 +528,7 @@ describe("Phase 1: transitions", () => {
       store.addReferenceFrame(makeKf("b"));
       store.recomputeTransitions();
       store.setTransitionDream(0, "dream-xyz");
-      expect(useFlowStore.getState().transitions[0].dreamUuid).toBe(
+      expect(useFlowStore.getState().transitions[0]?.dreamUuid).toBe(
         "dream-xyz",
       );
     });
@@ -541,7 +544,7 @@ describe("Phase 1: transitions", () => {
 
     it("seeds a transition from the built-in default", () => {
       seedTransitions(1);
-      expect(useFlowStore.getState().transitions[0].settings).toEqual(
+      expect(useFlowStore.getState().transitions[0]?.settings).toEqual(
         DEFAULT_TRANSITION_SETTINGS,
       );
     });
@@ -682,9 +685,9 @@ describe("Phase 1: transitions", () => {
       store.reconcileStaleTransitions();
 
       const { transitions } = useFlowStore.getState();
-      expect(transitions[0].status).toBe("failed");
-      expect(transitions[0].progress).toBeUndefined();
-      expect(transitions[1].status).toBe("failed");
+      expect(transitions[0]?.status).toBe("failed");
+      expect(transitions[0]?.progress).toBeUndefined();
+      expect(transitions[1]?.status).toBe("failed");
     });
 
     it("does not reset processed or idle transitions", () => {
@@ -700,8 +703,8 @@ describe("Phase 1: transitions", () => {
       store.reconcileStaleTransitions();
 
       const { transitions } = useFlowStore.getState();
-      expect(transitions[0].status).toBe("processed");
-      expect(transitions[1].status).toBe("idle");
+      expect(transitions[0]?.status).toBe("processed");
+      expect(transitions[1]?.status).toBe("idle");
     });
   });
 });
@@ -810,13 +813,15 @@ describe("transition run history", () => {
     store().recordTransitionRun(0, "dream-a", RUN_SETTINGS, 1000);
 
     let t = store().transitions[0];
+    expect.assert(t);
     expect(t.dreamUuid).toBe("dream-a");
     expect(t.history).toHaveLength(1);
-    expect(t.history?.[0].completed).toBeUndefined();
+    expect(t.history?.[0]?.completed).toBeUndefined();
 
     store().updateTransitionStatus(0, "processed");
     t = store().transitions[0];
-    expect(t.history?.[0].completed).toBe(true);
+    expect.assert(t);
+    expect(t.history?.[0]?.completed).toBe(true);
   });
 
   it("keeps every take at a position across regenerations", () => {
@@ -826,12 +831,13 @@ describe("transition run history", () => {
     store().recordTransitionRun(
       0,
       "dream-b",
-      { ...RUN_SETTINGS, promptOverride: "swirl" },
+      { ...RUN_SETTINGS, prompt: "swirl" },
       2000,
     );
     store().updateTransitionStatus(0, "processed");
 
     const t = store().transitions[0];
+    expect.assert(t);
     expect(t.history?.map((e) => e.dreamUuid)).toEqual(["dream-a", "dream-b"]);
     expect(t.dreamUuid).toBe("dream-b");
   });
@@ -841,9 +847,9 @@ describe("transition run history", () => {
     store().recordTransitionRun(0, "dream-a", RUN_SETTINGS, 1000);
     store().recordTransitionRun(0, "dream-a", RUN_SETTINGS, 3000);
 
-    const history = store().transitions[0].history;
+    const history = store().transitions[0]?.history;
     expect(history).toHaveLength(1);
-    expect(history?.[0].createdAt).toBe(3000);
+    expect(history?.[0]?.createdAt).toBe(3000);
   });
 
   it("restores a completed take with the settings it ran under", () => {
@@ -867,6 +873,7 @@ describe("transition run history", () => {
     store().restoreTransitionRun(0, "dream-a");
 
     const t = store().transitions[0];
+    expect.assert(t);
     expect(t.dreamUuid).toBe("dream-a");
     expect(t.status).toBe("processed");
     expect(t.settings.prompt).toBe("first take");
@@ -883,8 +890,8 @@ describe("transition run history", () => {
     store().updateTransitionStatus(0, "failed");
 
     store().restoreTransitionRun(0, "dream-b");
-    expect(store().transitions[0].dreamUuid).toBe("dream-b");
-    expect(store().transitions[0].status).toBe("failed");
+    expect(store().transitions[0]?.dreamUuid).toBe("dream-b");
+    expect(store().transitions[0]?.status).toBe("failed");
   });
 
   it("keeps history when settings are reset to the default", () => {
@@ -898,6 +905,7 @@ describe("transition run history", () => {
     store().setTransitionSettings([0], { ...DEFAULT_TRANSITION_SETTINGS });
 
     const t = store().transitions[0];
+    expect.assert(t);
     expect(t.settings).toEqual(DEFAULT_TRANSITION_SETTINGS);
     expect(t.history).toHaveLength(1);
   });
@@ -907,10 +915,10 @@ describe("transition run history", () => {
     for (let i = 0; i < MAX_TRANSITION_HISTORY + 5; i++) {
       store().recordTransitionRun(0, `dream-${i}`, RUN_SETTINGS, 1000 + i);
     }
-    const history = store().transitions[0].history;
+    const history = store().transitions[0]?.history;
     expect(history).toHaveLength(MAX_TRANSITION_HISTORY);
     // The oldest takes fall off the front, not the newest off the back.
-    expect(history?.[history.length - 1].dreamUuid).toBe(
+    expect(history?.[history.length - 1]?.dreamUuid).toBe(
       `dream-${MAX_TRANSITION_HISTORY + 4}`,
     );
   });

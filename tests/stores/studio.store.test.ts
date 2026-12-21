@@ -38,6 +38,7 @@ describe("studio.store", () => {
 
       useStudioStore.getState().updateJob("dream1", { status: "processing" });
       const job = useStudioStore.getState().jobs[0];
+      expect.assert(job);
       expect(job.startedAt).toBeDefined();
       expect(typeof job.startedAt).toBe("number");
     });
@@ -53,6 +54,7 @@ describe("studio.store", () => {
 
       useStudioStore.getState().updateJob("dream1", { status: "processed" });
       const job = useStudioStore.getState().jobs[0];
+      expect.assert(job);
       expect(job.completedAt).toBeDefined();
     });
   });
@@ -156,7 +158,7 @@ describe("studio.store", () => {
       useStudioStore.getState().archiveJobs(uuids);
       const { historyJobs } = useStudioStore.getState();
       expect(historyJobs).toHaveLength(HISTORY_LIMIT);
-      expect(historyJobs[0].dreamUuid).toBe(uuids[uuids.length - 1]);
+      expect(historyJobs[0]?.dreamUuid).toBe(uuids.at(-1));
     });
 
     it("forgets a removed image or action no history clip needs", () => {
@@ -225,7 +227,6 @@ describe("studio.store", () => {
       useStudioStore.getState().addAction({
         id: "a1",
         prompt: "dolly in",
-        enabled: true,
         highNoiseLoras: [
           {
             path: "ltx-2-19b-lora-camera-control-dolly-in.safetensors",
@@ -237,6 +238,7 @@ describe("studio.store", () => {
       useStudioStore.getState().setVideoGenParams({ model: "wan-i2v" });
 
       const [action] = useStudioStore.getState().actions;
+      expect.assert(action);
       expect(action.highNoiseLoras?.[0]?.path).toContain("zoom_in");
       expect(action.prompt).toBe("dolly in");
     });
@@ -251,13 +253,12 @@ describe("studio.store", () => {
       useStudioStore.getState().addAction({
         id: "a1",
         prompt: "",
-        enabled: true,
         highNoiseLoras: loras,
       });
 
       useStudioStore.getState().setVideoGenParams({ duration: 8 });
 
-      expect(useStudioStore.getState().actions[0].highNoiseLoras).toEqual(
+      expect(useStudioStore.getState().actions[0]?.highNoiseLoras).toEqual(
         loras,
       );
     });
