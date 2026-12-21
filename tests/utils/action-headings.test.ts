@@ -51,9 +51,11 @@ describe("actionHeadings", () => {
       "dolly in slowly",
       "dolly in slowly",
     );
-    list[0].highNoiseLoras = [{ path: "static", scale: 1 }];
-    list[1].highNoiseLoras = [{ path: "jib", scale: 1 }];
-    list[2].highNoiseLoras = [{ path: "jib", scale: 1 }];
+    const [first, second, third] = list;
+    expect.assert(first && second && third);
+    first.highNoiseLoras = [{ path: "static", scale: 1 }];
+    second.highNoiseLoras = [{ path: "jib", scale: 1 }];
+    third.highNoiseLoras = [{ path: "jib", scale: 1 }];
     const labels: Record<string, string> = { static: "Static", jib: "Jib Up" };
     expect(
       actionHeadings(list, (a) => labels[a.highNoiseLoras?.[0]?.path ?? ""]),

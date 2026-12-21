@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { FlowReferenceFrame } from "@infinidream/shared/types/flow.types";
 
 const mocks = vi.hoisted(() => {
   /** One complete settings object, shared by every fixture transition. */
@@ -21,6 +22,14 @@ const mocks = vi.hoisted(() => {
   const recordTransitionRun = vi.fn();
   const updateTransitionStatus = vi.fn();
   const deselectTransitions = vi.fn();
+  const referenceFrames: Pick<
+    FlowReferenceFrame,
+    "id" | "dreamUuid" | "name" | "naturalWidth" | "naturalHeight"
+  >[] = [
+    { id: "frame-1", dreamUuid: "dream-1", name: "One" },
+    { id: "frame-2", dreamUuid: "dream-2", name: "Two" },
+    { id: "frame-3", dreamUuid: "dream-3", name: "Three" },
+  ];
   const store = {
     transitions: [
       {
@@ -36,11 +45,7 @@ const mocks = vi.hoisted(() => {
         settings: SETTINGS,
       },
     ],
-    referenceFrames: [
-      { id: "frame-1", dreamUuid: "dream-1", name: "One" },
-      { id: "frame-2", dreamUuid: "dream-2", name: "Two" },
-      { id: "frame-3", dreamUuid: "dream-3", name: "Three" },
-    ],
+    referenceFrames,
   };
   return {
     SETTINGS,
@@ -141,8 +146,9 @@ describe("useFlowGeneration", () => {
     await generateAll();
 
     expect(mocks.recordTransitionRun).toHaveBeenCalledTimes(2);
-    const [index, dreamUuid, settings, createdAt] =
-      mocks.recordTransitionRun.mock.calls[0];
+    const [firstRun] = mocks.recordTransitionRun.mock.calls;
+    expect.assert(firstRun);
+    const [index, dreamUuid, settings, createdAt] = firstRun;
     expect(index).toBe(0);
     expect(dreamUuid).toBe("new-1");
     // The snapshot is a copy of the transition's own settings — nothing is
@@ -230,10 +236,10 @@ describe("useFlowGeneration", () => {
   });
 
   it("deselects a selected transition that is already in flight", async () => {
-    mocks.store.transitions = [
-      { ...mocks.store.transitions[0], status: "processing" },
-      mocks.store.transitions[1],
-    ];
+    mocks.store.transitions = mocks.store.transitions.map(
+      (transition, index) =>
+        index === 0 ? { ...transition, status: "processing" } : transition,
+    );
 
     const { generateMany } = useFlowGeneration();
     await generateMany([0, 1]);
@@ -241,10 +247,10 @@ describe("useFlowGeneration", () => {
     expect(mocks.post).toHaveBeenCalledTimes(1);
     expect(mocks.deselectTransitions).toHaveBeenCalledWith([1, 0]);
 
-    mocks.store.transitions = [
-      { ...mocks.store.transitions[0], status: "idle" },
-      mocks.store.transitions[1],
-    ];
+    mocks.store.transitions = mocks.store.transitions.map(
+      (transition, index) =>
+        index === 0 ? { ...transition, status: "idle" } : transition,
+    );
   });
 
   it("skips a transition whose two frames have different aspect ratios", async () => {
