@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { DEFAULT_TRANSITION_SETTINGS } from "@/constants/default-transition-settings";
 import {
   fromPersistedActionState,
   fromPersistedFlowState,
@@ -28,6 +29,7 @@ const transition = (
 ): FlowTransition => ({
   fromFrameId,
   toFrameId,
+  settings: DEFAULT_TRANSITION_SETTINGS,
   status: "processed",
   progress: 100,
   ...over,
@@ -43,7 +45,7 @@ describe("flow state persistence", () => {
     expect(persisted.referenceFrames[0]).not.toHaveProperty("imageUrl");
     expect(persisted.referenceFrames[0]).not.toHaveProperty("uploadStatus");
     expect(persisted.referenceFrames[0]).not.toHaveProperty("uploadProgress");
-    expect(persisted.referenceFrames[0].dreamUuid).toBe("dream-a");
+    expect(persisted.referenceFrames[0]?.dreamUuid).toBe("dream-a");
   });
 
   it("keys transitions by frame pair so inserting a frame does not shift them", () => {
@@ -52,13 +54,11 @@ describe("flow state persistence", () => {
       transitions: [transition("a", "b", { dreamUuid: "d1" })],
     });
 
+    const [first, second] = persisted.referenceFrames;
+    expect.assert(first && second);
     const restored = fromPersistedFlowState({
       ...persisted,
-      referenceFrames: [
-        persisted.referenceFrames[0],
-        { id: "new", name: "new" },
-        persisted.referenceFrames[1],
-      ],
+      referenceFrames: [first, { id: "new", name: "new" }, second],
     });
 
     expect(restored.transitions).toHaveLength(2);
@@ -119,7 +119,7 @@ describe("flow state persistence", () => {
     const restored = fromPersistedFlowState(persisted);
 
     expect(restored.transitions).toHaveLength(1);
-    expect(restored.transitions[0].settings).toBeDefined();
+    expect(restored.transitions[0]?.settings).toBeDefined();
   });
 
   it("drops the upscale a flow saved before Enhance replaced it", () => {
@@ -127,7 +127,9 @@ describe("flow state persistence", () => {
       referenceFrames: [frame("a"), frame("b")],
       transitions: [transition("a", "b", { dreamUuid: "d1" })],
     });
-    Object.assign(persisted.transitions[transitionKey("a", "b")], {
+    const saved = persisted.transitions[transitionKey("a", "b")];
+    expect.assert(saved);
+    Object.assign(saved, {
       uprezDreamUuid: "u1",
       uprezStatus: "processed",
       uprezProgress: 100,
@@ -135,6 +137,7 @@ describe("flow state persistence", () => {
 
     const [restored] = fromPersistedFlowState(persisted).transitions;
 
+    expect.assert(restored);
     expect(restored.dreamUuid).toBe("d1");
     expect(restored).not.toHaveProperty("uprezDreamUuid");
     expect(restored).not.toHaveProperty("uprezStatus");
@@ -170,7 +173,7 @@ describe("action state persistence", () => {
 
     expect(persisted.images[0]).not.toHaveProperty("url");
     expect(persisted.images[0]).not.toHaveProperty("previewFrame");
-    expect(persisted.images[0].uuid).toBe("i1");
+    expect(persisted.images[0]?.uuid).toBe("i1");
   });
 
   it("drops the same volatile fields from matrix and history jobs", () => {

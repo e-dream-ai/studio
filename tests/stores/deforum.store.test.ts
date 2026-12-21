@@ -19,6 +19,7 @@ describe("deforum store", () => {
   it("seeds a new clip from the selected one with its own seed and prompt rows", () => {
     store().addClip();
     const first = store().clips[0];
+    expect.assert(first);
     store().setClipSettings([first.id], {
       prompts: [{ id: "p", frame: 0, text: "moths" }],
       maxFrames: 3000,
@@ -26,8 +27,9 @@ describe("deforum store", () => {
     store().addClip();
 
     const [a, b] = store().clips;
+    expect.assert(a && b);
     expect(b.settings.maxFrames).toBe(3000);
-    expect(b.settings.prompts[0].text).toBe("moths");
+    expect(b.settings.prompts[0]?.text).toBe("moths");
     expect(b.settings.seed).not.toBe(a.settings.seed);
     expect(b.settings.prompts[0]).not.toBe(a.settings.prompts[0]);
     expect(store().selectedIds).toEqual([b.id]);
@@ -42,6 +44,7 @@ describe("deforum store", () => {
       prompts: [{ id: "p", frame: 10, text: "same" }],
     });
     const [a, b] = store().clips;
+    expect.assert(a && b);
     expect(a.settings.prompts).toEqual(b.settings.prompts);
     expect(a.settings.prompts[0]).not.toBe(b.settings.prompts[0]);
   });
@@ -49,6 +52,7 @@ describe("deforum store", () => {
   it("tracks test and final renders separately by dream uuid", () => {
     store().addClip();
     const clip = store().clips[0];
+    expect.assert(clip);
     store().recordRender(clip.id, "test", {
       dreamUuid: "t1",
       createdAt: 1,
@@ -63,20 +67,21 @@ describe("deforum store", () => {
     store().updateRenderStatus("f1", "processing", 40);
 
     const after = store().clips[0];
-    expect(after.test).toMatchObject({ status: "processed" });
-    expect(after.final).toMatchObject({ status: "processing", progress: 40 });
+    expect(after?.test).toMatchObject({ status: "processed" });
+    expect(after?.final).toMatchObject({ status: "processing", progress: 40 });
   });
 
   it("keeps the first prompt at frame 0", () => {
     store().addClip();
     const clip = store().clips[0];
+    expect.assert(clip);
     store().setClipSettings([clip.id], {
       prompts: [
         { id: "a", frame: 40, text: "first" },
         { id: "b", frame: 90, text: "second" },
       ],
     });
-    expect(store().clips[0].settings.prompts.map((p) => p.frame)).toEqual([
+    expect(store().clips[0]?.settings.prompts.map((p) => p.frame)).toEqual([
       0, 90,
     ]);
   });
@@ -84,10 +89,12 @@ describe("deforum store", () => {
   it("keeps a render current through a save and reload", () => {
     store().addClip();
     const clip = store().clips[0];
+    expect.assert(clip);
     store().setClipSettings([clip.id], {
       prompts: [{ id: "p", frame: 0, text: "moths" }],
     });
     const edited = store().clips[0];
+    expect.assert(edited);
     store().recordRender(edited.id, "final", {
       dreamUuid: "f1",
       createdAt: 1,
@@ -103,8 +110,9 @@ describe("deforum store", () => {
       );
     const saved = selectDeforumProject(store());
     const [savedClip] = saved.clips;
+    expect.assert(savedClip?.final);
     const renderSettings: Partial<DeforumSettings> = {
-      ...savedClip.final!.settings,
+      ...savedClip.final.settings,
     };
     delete renderSettings.fps;
     store().restoreDeforum({
@@ -114,14 +122,16 @@ describe("deforum store", () => {
           ...savedClip,
           settings: jsonbOrder(savedClip.settings) as DeforumSettings,
           final: {
-            ...savedClip.final!,
+            ...savedClip.final,
             settings: jsonbOrder(renderSettings) as DeforumSettings,
           },
         },
       ],
     });
 
-    expect(isRenderBehind(store().clips[0], "final")).toBe(false);
+    const [restored] = store().clips;
+    expect.assert(restored);
+    expect(isRenderBehind(restored, "final")).toBe(false);
   });
 });
 
@@ -130,10 +140,12 @@ describe("resolveDeforumTargets", () => {
     store().addClip();
     store().addClip();
     const [a, b] = store().clips;
+    expect.assert(a && b);
     store().setClipSettings([a.id, b.id], {
       prompts: [{ id: "p", frame: 0, text: "x" }],
     });
     const done = store().clips[0];
+    expect.assert(done);
     store().recordRender(done.id, "test", {
       dreamUuid: "t1",
       createdAt: 1,
@@ -155,6 +167,7 @@ describe("resolveDeforumTargets", () => {
     store().addClip();
     store().addClip();
     const [a, b] = store().clips;
+    expect.assert(a && b);
     store().setClipSettings([a.id], {
       prompts: [{ id: "p", frame: 0, text: "x" }],
     });
@@ -170,6 +183,7 @@ describe("resolveDeforumTargets", () => {
     store().addClip();
     store().addClip();
     const [a, b, c] = store().clips;
+    expect.assert(a && b && c);
     store().recordRender(b.id, "final", {
       dreamUuid: "fb",
       status: "processed",
@@ -194,7 +208,7 @@ describe("resolveDeforumTargets", () => {
     store().addClip();
     store().addClip();
     const ids = store().clips.map((x) => x.id);
-    store().removeClips([ids[0], ids[2]]);
+    store().removeClips(ids.filter((_, index) => index !== 1));
     for (const r of [...store().removedClips]) store().restoreClip(r.clip.id);
     expect(store().clips.map((x) => x.id)).toEqual(ids);
   });
@@ -203,6 +217,7 @@ describe("resolveDeforumTargets", () => {
     store().addClip();
     store().addClip();
     const gone = store().clips[0];
+    expect.assert(gone);
     store().removeClips([gone.id]);
     const saved = JSON.parse(JSON.stringify(selectDeforumProject(store())));
     store().resetDeforum();
@@ -213,6 +228,7 @@ describe("resolveDeforumTargets", () => {
   it("follows a render that finishes after its clip is removed", () => {
     store().addClip();
     const clip = store().clips[0];
+    expect.assert(clip);
     store().recordRender(clip.id, "test", {
       dreamUuid: "t1",
       createdAt: 1,
@@ -220,7 +236,7 @@ describe("resolveDeforumTargets", () => {
     });
     store().removeClips([clip.id]);
     store().updateRenderStatus("t1", "processed");
-    expect(store().removedClips[0].clip.test).toMatchObject({
+    expect(store().removedClips[0]?.clip.test).toMatchObject({
       status: "processed",
     });
   });
@@ -239,19 +255,20 @@ describe("resolveDeforumTargets", () => {
     expect(removedClips.length).toBeGreaterThan(0);
     expect(removedClips.length).toBeLessThan(ids.length);
     expect(bytes).toBeLessThanOrEqual(DEFORUM_HISTORY_MAX_BYTES);
-    expect(removedClips[0].clip.id).toBe(ids[ids.length - 1]);
+    expect(removedClips[0]?.clip.id).toBe(ids.at(-1));
   });
 
   it("records a render submitted just before its clip was removed", () => {
     store().addClip();
     const clip = store().clips[0];
+    expect.assert(clip);
     store().removeClips([clip.id]);
     store().recordRender(clip.id, "test", {
       dreamUuid: "t1",
       createdAt: 1,
       settings: clip.settings,
     });
-    expect(store().removedClips[0].clip.test).toMatchObject({
+    expect(store().removedClips[0]?.clip.test).toMatchObject({
       dreamUuid: "t1",
       status: "queue",
     });

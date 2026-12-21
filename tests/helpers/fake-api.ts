@@ -28,7 +28,9 @@ export const failWith = (status: number, data?: unknown) =>
  * mock returns; its interceptors still run.
  */
 export const fakeApi = () => {
-  const respond = vi.fn<(request: ApiRequest) => unknown>();
+  const respond = vi.fn<(request: ApiRequest) => unknown>(({ method, url }) => {
+    throw new Error(`request without a fake answer: ${method} ${url}`);
+  });
 
   axiosClient.defaults.adapter = async (config) => {
     const result = await respond({

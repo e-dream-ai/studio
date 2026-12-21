@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
+import { DEFAULT_TRANSITION_SETTINGS } from "@/constants/default-transition-settings";
 import { findTransitionIndexByDream } from "@/utils/flow-progress.util";
 import type { FlowTransition } from "@infinidream/shared/types/flow.types";
 
 const t = (over: Partial<FlowTransition>): FlowTransition => ({
   fromFrameId: "a",
   toFrameId: "b",
+  settings: DEFAULT_TRANSITION_SETTINGS,
   status: "queue",
   ...over,
 });
