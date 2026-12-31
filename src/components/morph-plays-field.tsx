@@ -16,13 +16,13 @@ export function MorphPlaysField() {
   const loading = plays === undefined;
 
   return (
-    <PlaysLabel title="For the whole playlist, where it is called Loops. Dreams with Loop off play once.">
-      Play each dream
+    <PlaysLabel title="The dreams with the loop option set repeat this many times">
+      Play looping dreams
       <PlaysInput
         {...input}
         value={loading ? "" : input.value}
         disabled={loading}
-        aria-label="Times to play each dream"
+        aria-label="Times to play looping dreams"
       />
       times
     </PlaysLabel>
