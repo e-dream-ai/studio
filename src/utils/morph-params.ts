@@ -177,3 +177,16 @@ export const morphClipNames = (clips: readonly MorphClip[]): string[] => {
 
 export const secondsPerTransition = (length: number): string =>
   (length / MORPH_FPS).toFixed(1);
+
+export const morphTakeStatusText = ({
+  status,
+  progress,
+  ingesting,
+}: Pick<MorphTake, "status" | "progress" | "ingesting">): string => {
+  if (status === "queue") return "Queued";
+  if (status === "processed") return "Done";
+  if (status === "failed") return "Failed";
+  const label = ingesting ? "Ingesting" : "Rendering";
+  // Rounded down: a render holds at 99.9% while its video is put together.
+  return progress == null ? label : `${label} ${Math.floor(progress)}%`;
+};

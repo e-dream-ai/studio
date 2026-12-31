@@ -1,16 +1,17 @@
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useDreamPreviewFrame } from "@infinidream/shared/api/dream/query/useDreamPreviewFrame";
 import { isPendingStatus } from "@infinidream/shared/utils/job-progress.util";
 import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import type { MorphClip, MorphKeyframe } from "@/constants/morph-options";
 import { useDreamSegments } from "../hooks/useDreamSegments";
 import { useMorphKeyframeImage } from "../hooks/useMorphKeyframeImage";
+import { useMorphTakeFrame } from "../hooks/useMorphTakeFrame";
 import { useScrollEdges } from "../hooks/useScrollEdges";
 import {
   chosenMorphTake,
   isMorphClipBehind,
   morphClipNames,
+  morphTakeStatusText,
 } from "../utils/morph-params";
 import { CARD_THUMB } from "../utils/sized-image";
 import {
@@ -31,18 +32,14 @@ import {
   StripArrow,
 } from "./deforum-app.styled";
 import { DreamsSection } from "./morph-app.styled";
+import { MorphPlaysField } from "./morph-plays-field";
 
 function ClipStatus({ clip }: { clip: MorphClip }) {
   const pending = clip.takes.find((take) => isPendingStatus(take.status));
   if (pending) {
-    const { status, progress } = pending;
     return (
-      <StatusPill $tone={status}>
-        {status === "queue"
-          ? "Queued"
-          : progress == null
-            ? "Rendering"
-            : `${Math.round(progress)}%`}
+      <StatusPill $tone={pending.status}>
+        {morphTakeStatusText(pending)}
       </StatusPill>
     );
   }
@@ -89,8 +86,8 @@ function FirstImageThumb({
  */
 function ClipThumbnail({ clip, poster }: { clip: MorphClip; poster?: string }) {
   const pending = clip.takes.find((take) => isPendingStatus(take.status));
-  const liveFrame = useDreamPreviewFrame(pending?.dreamUuid, Boolean(pending));
-  const src = (pending && liveFrame?.src) || poster;
+  const liveFrame = useMorphTakeFrame(pending);
+  const src = liveFrame ?? poster;
   const first = clip.keyframes[0];
   return !src && first ? (
     <FirstImageThumb clip={clip} keyframe={first} />
@@ -222,6 +219,7 @@ export function MorphClipList() {
         >
           Duplicate
         </SmallButton>
+        <MorphPlaysField />
       </StripActions>
     </DreamsSection>
   );

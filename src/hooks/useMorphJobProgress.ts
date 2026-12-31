@@ -11,8 +11,14 @@ const getTakeStatus = (dreamUuid: string) =>
     .flatMap((clip) => clip.takes)
     .find((take) => take.dreamUuid === dreamUuid)?.status;
 
-const applyTakeUpdate = (uuid: string, { status, progress }: JobUpdate) => {
-  if (status) useMorphStore.getState().updateTakeStatus(uuid, status, progress);
+const applyTakeUpdate = (
+  uuid: string,
+  { status, progress, stage }: JobUpdate,
+) => {
+  if (!status) return;
+  useMorphStore
+    .getState()
+    .updateTakeStatus(uuid, status, progress, stage === "ingesting");
 };
 
 export function useMorphJobProgress() {
