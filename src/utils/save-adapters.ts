@@ -6,6 +6,7 @@ import { fetchDream } from "@infinidream/shared/api/dream/query/useDream";
 import { STUDIO_MODE_LABELS } from "@infinidream/shared/constants/studio-modes";
 import { deforumPlaylistDreams } from "./deforum-targets";
 import { firstMorphPromptOf, morphPlaylistDreams } from "./morph-params";
+import { nameFromMorphPrompt } from "./morph-presets";
 import { imageOriginFromDreamPrompt } from "./image-prompt";
 import {
   firstActionPrompt,
@@ -18,6 +19,8 @@ import type { StudioMode } from "@infinidream/shared/types/flow.types";
 export type EditorSaveAdapter = {
   pendingDreamUuids: () => string[];
   link: (playlistUuid: string) => void;
+  /** Settings a new playlist starts with. */
+  playlistSettings?: () => { loops: number };
   /**
    * The name a save gives a playlist left unnamed: from the prompt of the
    * project's first generation where there is one, else the editor and date.
@@ -109,23 +112,29 @@ const deforumSaveAdapter: EditorSaveAdapter = {
 };
 
 const morphSaveAdapter: EditorSaveAdapter = {
-  pendingDreamUuids: () => morphPlaylistDreams(useMorphStore.getState().takes),
+  pendingDreamUuids: () => morphPlaylistDreams(useMorphStore.getState().clips),
+  playlistSettings: () => ({
+    loops: useMorphStore.getState().newPlaylistPlays,
+  }),
   link: (playlistUuid) =>
     useMorphStore
       .getState()
       .linkSavedPlaylist(
         playlistUuid,
-        morphPlaylistDreams(useMorphStore.getState().takes),
+        morphPlaylistDreams(useMorphStore.getState().clips),
       ),
   defaultName: () => {
-    const { keyframes, settings, takes } = useMorphStore.getState();
-    const firstTake = takes[takes.length - 1];
-    return (
-      nameFromPrompt(
-        firstTake
+    const prompt = useMorphStore
+      .getState()
+      .clips.map(({ keyframes, settings, takes }) => {
+        const firstTake = takes[takes.length - 1];
+        return firstTake
           ? firstMorphPromptOf(firstTake.keyframes, firstTake.settings)
-          : firstMorphPromptOf(keyframes, settings),
-      ) || timestampedName(STUDIO_MODE_LABELS.morph)
+          : firstMorphPromptOf(keyframes, settings);
+      })
+      .find(Boolean);
+    return (
+      nameFromMorphPrompt(prompt) || timestampedName(STUDIO_MODE_LABELS.morph)
     );
   },
 };

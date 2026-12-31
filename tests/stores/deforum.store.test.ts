@@ -1,10 +1,7 @@
+import { HISTORY_MAX_BYTES } from "@/utils/clip-history";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { DeforumSettings } from "@infinidream/shared/types/deforum.types";
-import {
-  DEFORUM_HISTORY_MAX_BYTES,
-  selectDeforumProject,
-  useDeforumStore,
-} from "@/stores/deforum.store";
+import { selectDeforumProject, useDeforumStore } from "@/stores/deforum.store";
 import {
   deforumPlaylistDreams,
   isRenderBehind,
@@ -254,7 +251,7 @@ describe("resolveDeforumTargets", () => {
     const bytes = new TextEncoder().encode(JSON.stringify(removedClips)).length;
     expect(removedClips.length).toBeGreaterThan(0);
     expect(removedClips.length).toBeLessThan(ids.length);
-    expect(bytes).toBeLessThanOrEqual(DEFORUM_HISTORY_MAX_BYTES);
+    expect(bytes).toBeLessThanOrEqual(HISTORY_MAX_BYTES);
     expect(removedClips[0]?.clip.id).toBe(ids.at(-1));
   });
 

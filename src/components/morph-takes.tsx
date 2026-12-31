@@ -1,11 +1,16 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Clock, Film, Play, X } from "lucide-react";
-import { useMorphStore } from "@/stores/morph.store";
+import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import type { MorphTake } from "@/constants/morph-options";
 import { ROUTES } from "@infinidream/shared/constants/routes.constants";
 import { useDreamSegments } from "../hooks/useDreamSegments";
-import { firstMorphPromptOf } from "../utils/morph-params";
-import { nameFromPrompt } from "../utils/project-names";
+import { useMorphTakeFrame } from "../hooks/useMorphTakeFrame";
+import {
+  clipPlaylistDreams,
+  firstMorphPromptOf,
+  morphTakeStatusText,
+} from "../utils/morph-params";
+import { nameFromMorphPrompt } from "../utils/morph-presets";
 import { EditLock } from "./edit-lock";
 import { ForceSettingsDialog } from "./force-settings-dialog";
 import { SegmentPreview } from "./segment-preview";
@@ -45,53 +50,61 @@ const TAKE_ICONS = {
 };
 
 const takeTitle = (take: MorphTake) =>
-  nameFromPrompt(firstMorphPromptOf(take.keyframes, take.settings)) ||
+  nameFromMorphPrompt(firstMorphPromptOf(take.keyframes, take.settings)) ||
   `${take.keyframes.length} images`;
-
-const statusText = ({ status, progress }: MorphTake) => {
-  if (status === "queue") return "Queued";
-  if (status === "processing") {
-    return progress == null ? "Rendering" : `${Math.round(progress)}%`;
-  }
-  return status === "processed" ? "Done" : "Failed";
-};
 
 interface TakeItemProps {
   take: MorphTake;
   poster?: string;
   current: boolean;
+  inPlaylist: boolean;
   onPlay: (dreamUuid: string) => void;
   onReuse: (dreamUuid: string) => void;
 }
 
-function TakeItem({ take, poster, current, onPlay, onReuse }: TakeItemProps) {
+function TakeItem({
+  take,
+  poster,
+  current,
+  inPlaylist,
+  onPlay,
+  onReuse,
+}: TakeItemProps) {
   const { dreamUuid, settings } = take;
   const title = takeTitle(take);
   const playable = take.status === "processed";
   const Icon = TAKE_ICONS[take.status];
+  const liveFrame = useMorphTakeFrame(take);
+  const thumbnail = poster ?? liveFrame;
 
   return (
     <TakeRow $current={current}>
       <TakePlay
         type="button"
+        $ratio={settings.width / settings.height}
         data-edit-lock-allow
         disabled={!playable}
         aria-label={
-          playable ? `Play ${title}` : `${title}, ${statusText(take)}`
+          playable ? `Play ${title}` : `${title}, ${morphTakeStatusText(take)}`
         }
         style={
-          poster
-            ? { backgroundImage: `url(${JSON.stringify(poster)})` }
+          thumbnail
+            ? { backgroundImage: `url(${JSON.stringify(thumbnail)})` }
             : undefined
         }
         onClick={() => onPlay(dreamUuid)}
       >
-        <Icon size={16} aria-hidden="true" />
+        {playable || !thumbnail ? <Icon size={16} aria-hidden="true" /> : null}
       </TakePlay>
       <TakeBody>
         <ClipName title={title}>{title}</ClipName>
         <TakeMeta>
-          <StatusPill $tone={take.status}>{statusText(take)}</StatusPill>
+          <StatusPill $tone={take.status}>
+            {morphTakeStatusText(take)}
+          </StatusPill>
+          {inPlaylist ? (
+            <StatusPill $tone="stale">In playlist</StatusPill>
+          ) : null}
           <span>
             {take.keyframes.length} images, {settings.width}×{settings.height}
           </span>
@@ -99,6 +112,15 @@ function TakeItem({ take, poster, current, onPlay, onReuse }: TakeItemProps) {
         <span>{TAKE_TIME.format(take.createdAt)}</span>
       </TakeBody>
       <TakeActions>
+        {playable && !inPlaylist ? (
+          <SmallButton
+            type="button"
+            title="Put this take in the playlist instead"
+            onClick={() => useMorphStore.getState().pickTake(dreamUuid)}
+          >
+            Use in playlist
+          </SmallButton>
+        ) : null}
         <OpenDreamLink
           data-edit-lock-allow
           to={`${ROUTES.VIEW_DREAM}/${dreamUuid}`}
@@ -116,22 +138,28 @@ function TakeItem({ take, poster, current, onPlay, onReuse }: TakeItemProps) {
         </SmallButton>
         <TakeRemove
           type="button"
-          aria-label={`Remove ${title}`}
-          title="Remove this take. It also leaves the playlist."
+          aria-label={`Remove take ${title}`}
+          title={
+            inPlaylist
+              ? "Remove this take. It also leaves the playlist."
+              : "Remove this take"
+          }
           onClick={() => useMorphStore.getState().removeTake(dreamUuid)}
         >
           <X size={13} strokeWidth={2.6} />
         </TakeRemove>
       </TakeActions>
-      {take.status === "processing" ? (
-        <TakeProgress $percent={Math.round(take.progress ?? 0)} />
+      {take.status === "processing" && take.progress != null ? (
+        <TakeProgress $percent={Math.floor(take.progress)} />
       ) : null}
     </TakeRow>
   );
 }
 
 export function MorphTakes() {
-  const takes = useMorphStore((s) => s.takes);
+  const clip = useMorphStore(selectActiveClip);
+  const { takes } = clip;
+  const inPlaylist = useMemo(() => new Set(clipPlaylistDreams(clip)), [clip]);
   const processedUuids = useMemo(
     () =>
       takes.flatMap((take) =>
@@ -163,7 +191,7 @@ export function MorphTakes() {
   };
 
   const reuse = (dreamUuid: string) => {
-    if (useMorphStore.getState().keyframes.length === 0) {
+    if (clip.keyframes.length === 0) {
       useMorphStore.getState().restoreTake(dreamUuid);
       return;
     }
@@ -185,9 +213,7 @@ export function MorphTakes() {
             replayToken={replayToken}
             caption={
               currentTake ? (
-                <LiveCaption>
-                  {takeTitle(currentTake)}. Open the video for sound.
-                </LiveCaption>
+                <LiveCaption>{takeTitle(currentTake)}</LiveCaption>
               ) : undefined
             }
           />
@@ -203,6 +229,7 @@ export function MorphTakes() {
                 take={take}
                 poster={posters.get(take.dreamUuid)}
                 current={take.dreamUuid === currentUuid}
+                inPlaylist={inPlaylist.has(take.dreamUuid)}
                 onPlay={play}
                 onReuse={reuse}
               />
