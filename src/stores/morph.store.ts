@@ -9,6 +9,7 @@ import {
   type MorphSettings,
   type MorphTake,
   type MorphTakeStatus,
+  MORPH_PLAYS,
   type RemovedMorphClip,
 } from "@/constants/morph-options";
 import { capHistory } from "@/utils/clip-history";
@@ -20,6 +21,8 @@ type MorphStoreState = {
   removedClips: RemovedMorphClip[];
   /** The clip the editor shows. */
   activeId: string | null;
+  /** Plays per dream for a playlist not made yet; after that it holds them. */
+  newPlaylistPlays: number;
   savedPlaylistUuid: string | null;
   syncedPlaylistDreamUuids: string[];
 
@@ -52,6 +55,7 @@ type MorphStoreState = {
     dreamUuid: string,
     status: MorphTakeStatus,
     progress?: number,
+    ingesting?: boolean,
   ) => void;
   markTakeLoop: (dreamUuid: string) => void;
   removeTake: (dreamUuid: string) => void;
@@ -60,6 +64,7 @@ type MorphStoreState = {
   /** Choose the take that goes in the playlist. */
   pickTake: (dreamUuid: string) => void;
 
+  setNewPlaylistPlays: (plays: number) => void;
   linkSavedPlaylist: (uuid: string, syncedDreamUuids: string[]) => void;
   setPlaylistDreamsSynced: (dreamUuids: string[]) => void;
 
@@ -71,7 +76,11 @@ type MorphStoreState = {
 
 export type MorphProjectState = Pick<
   MorphStoreState,
-  "clips" | "removedClips" | "savedPlaylistUuid" | "syncedPlaylistDreamUuids"
+  | "clips"
+  | "removedClips"
+  | "newPlaylistPlays"
+  | "savedPlaylistUuid"
+  | "syncedPlaylistDreamUuids"
 >;
 
 /** A project saved when it held a single video. */
@@ -85,6 +94,7 @@ const DEFAULTS = {
   clips: [] as MorphClip[],
   removedClips: [] as RemovedMorphClip[],
   activeId: null as string | null,
+  newPlaylistPlays: MORPH_PLAYS.initial as number,
   savedPlaylistUuid: null as string | null,
   syncedPlaylistDreamUuids: [] as string[],
 };
@@ -173,6 +183,7 @@ const savedClip = (clip: MorphClip): MorphClip => ({
   takes: clip.takes.map((take) => ({
     ...take,
     progress: undefined,
+    ingesting: undefined,
     // Looked up again by dream when a take is reused. Saved, the signed links
     // of every take would fill most of a project's size limit.
     keyframes: take.keyframes.map((keyframe) =>
@@ -189,6 +200,7 @@ export const selectMorphProject = (
     ...removed,
     clip: savedClip(removed.clip),
   })),
+  newPlaylistPlays: state.newPlaylistPlays,
   savedPlaylistUuid: state.savedPlaylistUuid,
   syncedPlaylistDreamUuids: state.syncedPlaylistDreamUuids,
 });
@@ -384,7 +396,7 @@ export const useMorphStore = create<MorphStoreState>()((set) => ({
       ),
     ),
 
-  updateTakeStatus: (dreamUuid, status, progress) =>
+  updateTakeStatus: (dreamUuid, status, progress, ingesting = false) =>
     set((s) =>
       mapClips(
         s,
@@ -392,12 +404,16 @@ export const useMorphStore = create<MorphStoreState>()((set) => ({
           clip.takes.some(
             (take) =>
               take.dreamUuid === dreamUuid &&
-              (take.status !== status || take.progress !== progress),
+              (take.status !== status ||
+                take.progress !== progress ||
+                Boolean(take.ingesting) !== ingesting),
           ),
         (clip) => ({
           ...clip,
           takes: clip.takes.map((take) =>
-            take.dreamUuid === dreamUuid ? { ...take, status, progress } : take,
+            take.dreamUuid === dreamUuid
+              ? { ...take, status, progress, ingesting }
+              : take,
           ),
         }),
       ),
@@ -446,6 +462,8 @@ export const useMorphStore = create<MorphStoreState>()((set) => ({
       })),
     ),
 
+  setNewPlaylistPlays: (newPlaylistPlays) => set({ newPlaylistPlays }),
+
   linkSavedPlaylist: (uuid, syncedDreamUuids) =>
     set({
       savedPlaylistUuid: uuid,
@@ -468,6 +486,7 @@ export const useMorphStore = create<MorphStoreState>()((set) => ({
           clip: completeClip(removed.clip),
         })),
         activeId: selectActiveClip({ clips, activeId: s.activeId }).id || null,
+        newPlaylistPlays: state.newPlaylistPlays ?? MORPH_PLAYS.initial,
         savedPlaylistUuid: state.savedPlaylistUuid ?? null,
         syncedPlaylistDreamUuids: synced,
       };

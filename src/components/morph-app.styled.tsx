@@ -85,6 +85,27 @@ export const DreamsSection = styled.section`
   border-bottom: 1px solid ${FLOW.border};
 `;
 
+export const PlaysLabel = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-family: ${FLOW.fontFamily};
+  font-size: 12px;
+  color: ${FLOW.textDim};
+`;
+
+export const PlaysInput = styled(TextInput)`
+  width: 44px;
+  padding: 4px 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
+`;
+
 export const KeyframeSection = styled(StripSection)`
   @media (max-width: 480px) {
     padding: 20px ${FLOW.insetNarrow};
@@ -537,7 +558,7 @@ export const TakeList = styled.ul`
 export const TakeRow = styled.li<{ $current: boolean }>`
   position: relative;
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 8px 12px;
   align-items: center;
   padding: 10px;
@@ -547,15 +568,16 @@ export const TakeRow = styled.li<{ $current: boolean }>`
   animation: ${flowFadeSlideUp} 0.3s ease;
 
   @container (max-width: 440px) {
-    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
 `;
 
-export const TakePlay = styled.button`
+/** One height for every take; the width follows the shape of its video. */
+export const TakePlay = styled.button<{ $ratio: number }>`
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  height: 64px;
+  aspect-ratio: ${(p) => p.$ratio};
   padding: 0;
   border: none;
   border-radius: ${FLOW.radiusSm};

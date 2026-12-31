@@ -9,6 +9,9 @@ export const MORPH_MAX_PROMPT_LENGTH = 4000;
 export const MORPH_MOTION_RANGE = { min: 0, max: 2, step: 0.01 } as const;
 export const MORPH_TAKE_LIMIT = 30;
 
+/** How many times in a row players show each looping dream of the playlist. */
+export const MORPH_PLAYS = { min: 1, max: 99, initial: 3 } as const;
+
 export const MORPH_LENGTHS = [56, 73, 90, 107, 124] as const;
 
 export type MorphLength = (typeof MORPH_LENGTHS)[number];
@@ -61,6 +64,8 @@ export interface MorphTake {
   dreamUuid: string;
   status: MorphTakeStatus;
   progress?: number;
+  /** Rendered; the video service is preparing it for playback. */
+  ingesting?: boolean;
   createdAt: number;
   keyframes: MorphTakeKeyframe[];
   settings: MorphSettings;

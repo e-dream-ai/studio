@@ -19,6 +19,8 @@ import type { StudioMode } from "@infinidream/shared/types/flow.types";
 export type EditorSaveAdapter = {
   pendingDreamUuids: () => string[];
   link: (playlistUuid: string) => void;
+  /** Settings a new playlist starts with. */
+  playlistSettings?: () => { loops: number };
   /**
    * The name a save gives a playlist left unnamed: from the prompt of the
    * project's first generation where there is one, else the editor and date.
@@ -111,6 +113,9 @@ const deforumSaveAdapter: EditorSaveAdapter = {
 
 const morphSaveAdapter: EditorSaveAdapter = {
   pendingDreamUuids: () => morphPlaylistDreams(useMorphStore.getState().clips),
+  playlistSettings: () => ({
+    loops: useMorphStore.getState().newPlaylistPlays,
+  }),
   link: (playlistUuid) =>
     useMorphStore
       .getState()

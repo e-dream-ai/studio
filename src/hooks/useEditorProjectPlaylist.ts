@@ -78,7 +78,10 @@ export const useEditorProjectPlaylist = ({
 
       try {
         if (!trimmed) trimmed = await adapter.defaultName();
-        const created = await createPlaylist.mutateAsync({ name: trimmed });
+        const created = await createPlaylist.mutateAsync({
+          name: trimmed,
+          ...adapter.playlistSettings?.(),
+        });
         next = created.data?.playlist;
         if (!next) throw new Error("No playlist in create response");
 

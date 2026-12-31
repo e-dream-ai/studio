@@ -7,6 +7,8 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
+    // Node can't load shared's styled components on its own.
+    server: { deps: { inline: [/@infinidream\/shared/] } },
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.d.ts"],

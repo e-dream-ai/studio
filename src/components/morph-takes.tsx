@@ -4,7 +4,12 @@ import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import type { MorphTake } from "@/constants/morph-options";
 import { ROUTES } from "@infinidream/shared/constants/routes.constants";
 import { useDreamSegments } from "../hooks/useDreamSegments";
-import { clipPlaylistDreams, firstMorphPromptOf } from "../utils/morph-params";
+import { useMorphTakeFrame } from "../hooks/useMorphTakeFrame";
+import {
+  clipPlaylistDreams,
+  firstMorphPromptOf,
+  morphTakeStatusText,
+} from "../utils/morph-params";
 import { nameFromMorphPrompt } from "../utils/morph-presets";
 import { EditLock } from "./edit-lock";
 import { ForceSettingsDialog } from "./force-settings-dialog";
@@ -48,14 +53,6 @@ const takeTitle = (take: MorphTake) =>
   nameFromMorphPrompt(firstMorphPromptOf(take.keyframes, take.settings)) ||
   `${take.keyframes.length} images`;
 
-const statusText = ({ status, progress }: MorphTake) => {
-  if (status === "queue") return "Queued";
-  if (status === "processing") {
-    return progress == null ? "Rendering" : `${Math.round(progress)}%`;
-  }
-  return status === "processed" ? "Done" : "Failed";
-};
-
 interface TakeItemProps {
   take: MorphTake;
   poster?: string;
@@ -77,29 +74,34 @@ function TakeItem({
   const title = takeTitle(take);
   const playable = take.status === "processed";
   const Icon = TAKE_ICONS[take.status];
+  const liveFrame = useMorphTakeFrame(take);
+  const thumbnail = poster ?? liveFrame;
 
   return (
     <TakeRow $current={current}>
       <TakePlay
         type="button"
+        $ratio={settings.width / settings.height}
         data-edit-lock-allow
         disabled={!playable}
         aria-label={
-          playable ? `Play ${title}` : `${title}, ${statusText(take)}`
+          playable ? `Play ${title}` : `${title}, ${morphTakeStatusText(take)}`
         }
         style={
-          poster
-            ? { backgroundImage: `url(${JSON.stringify(poster)})` }
+          thumbnail
+            ? { backgroundImage: `url(${JSON.stringify(thumbnail)})` }
             : undefined
         }
         onClick={() => onPlay(dreamUuid)}
       >
-        <Icon size={16} aria-hidden="true" />
+        {playable || !thumbnail ? <Icon size={16} aria-hidden="true" /> : null}
       </TakePlay>
       <TakeBody>
         <ClipName title={title}>{title}</ClipName>
         <TakeMeta>
-          <StatusPill $tone={take.status}>{statusText(take)}</StatusPill>
+          <StatusPill $tone={take.status}>
+            {morphTakeStatusText(take)}
+          </StatusPill>
           {inPlaylist ? (
             <StatusPill $tone="stale">In playlist</StatusPill>
           ) : null}
@@ -147,8 +149,8 @@ function TakeItem({
           <X size={13} strokeWidth={2.6} />
         </TakeRemove>
       </TakeActions>
-      {take.status === "processing" ? (
-        <TakeProgress $percent={Math.round(take.progress ?? 0)} />
+      {take.status === "processing" && take.progress != null ? (
+        <TakeProgress $percent={Math.floor(take.progress)} />
       ) : null}
     </TakeRow>
   );
