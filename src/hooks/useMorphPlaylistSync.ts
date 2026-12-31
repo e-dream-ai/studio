@@ -9,7 +9,7 @@ const readMorphPlaylist = (): PlaylistDreamSyncSource => {
   const s = useMorphStore.getState();
   return {
     playlistUuid: s.savedPlaylistUuid,
-    desired: morphPlaylistDreams(s.takes),
+    desired: morphPlaylistDreams(s.clips),
     synced: s.syncedPlaylistDreamUuids,
   };
 };
@@ -17,10 +17,14 @@ const readMorphPlaylist = (): PlaylistDreamSyncSource => {
 const markMorphSynced = (dreamUuids: string[]) =>
   useMorphStore.getState().setPlaylistDreamsSynced(dreamUuids);
 
+/**
+ * Keep the linked playlist in step with the clips: each clip's chosen take, in
+ * clip order. Items this editor didn't put there are untouched.
+ */
 export function useMorphPlaylistSync(enabled: boolean) {
   const playlistUuid = useMorphStore((s) => s.savedPlaylistUuid);
   const desiredKey = useMorphStore((s) =>
-    morphPlaylistDreams(s.takes).join(","),
+    morphPlaylistDreams(s.clips).join(","),
   );
 
   usePlaylistDreamSync({

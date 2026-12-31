@@ -13,6 +13,7 @@ import {
   DEFAULT_DEFORUM_SETTINGS,
   randomDeforumSeed,
 } from "@/constants/deforum-options";
+import { capHistory } from "@/utils/clip-history";
 import { withClipNames } from "@/utils/deforum-names";
 
 export const newDeforumSettings = (): DeforumSettings => ({
@@ -46,24 +47,6 @@ const completeClip = (clip: DeforumClip): DeforumClip => ({
   test: completeRender(clip.test),
   final: completeRender(clip.final),
 });
-
-/** The most removed clips History keeps; the oldest drop off past this. */
-export const DEFORUM_HISTORY_LIMIT = 100;
-
-export const DEFORUM_HISTORY_MAX_BYTES = 128 * 1024;
-
-const encoder = new TextEncoder();
-
-const capHistory = (entries: readonly RemovedDeforumClip[]) => {
-  const kept: RemovedDeforumClip[] = [];
-  let bytes = 0;
-  for (const entry of entries.slice(0, DEFORUM_HISTORY_LIMIT)) {
-    bytes += encoder.encode(JSON.stringify(entry)).length;
-    if (kept.length > 0 && bytes > DEFORUM_HISTORY_MAX_BYTES) break;
-    kept.push(entry);
-  }
-  return kept;
-};
 
 type DeforumStoreState = {
   clips: DeforumClip[];

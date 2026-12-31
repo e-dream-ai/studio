@@ -6,7 +6,11 @@ import {
   type ChangeEvent,
 } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { useMorphStore } from "@/stores/morph.store";
+import {
+  everyMorphClip,
+  selectActiveClip,
+  useMorphStore,
+} from "@/stores/morph.store";
 import { MorphFrame } from "./morph-app.styled";
 import { useFileDropUpload } from "../hooks/useFileDropUpload";
 import { useMorphJobProgress } from "../hooks/useMorphJobProgress";
@@ -24,6 +28,8 @@ import { useStudioEditLock } from "../hooks/useStudioEditLock";
 import { AddReferenceFramesFromPlaylistModal } from "./add-reference-frames-from-playlist-modal";
 import { EditLock } from "./edit-lock";
 import { GenerateReferenceFramesModal } from "./generate-reference-frames-modal";
+import { MorphClipHistory } from "./morph-clip-history";
+import { MorphClipList } from "./morph-clip-list";
 import { MorphKeyframeStrip } from "./morph-keyframe-strip";
 import { MorphSettingsPanel } from "./morph-settings-panel";
 import { MorphTakes } from "./morph-takes";
@@ -32,10 +38,17 @@ import { SelectImageDreamModal } from "./select-image-dream-modal";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-type Picker = "generate" | "playlist" | "library";
+type PickerKind = "generate" | "playlist" | "library";
+
+/** The clip is the one shown when the dialog opened: images can arrive later. */
+interface Picker {
+  kind: PickerKind;
+  clipId: string;
+}
 
 const generatedKeyframes: GeneratedFrameTarget = {
-  frames: () => useMorphStore.getState().keyframes,
+  frames: () =>
+    everyMorphClip(useMorphStore.getState()).flatMap((clip) => clip.keyframes),
   update: (id, patch) => useMorphStore.getState().updateKeyframe(id, patch),
   remove: (id) => useMorphStore.getState().removeKeyframe(id),
 };
@@ -48,12 +61,17 @@ export function MorphApp() {
   const uploadFiles = useMorphKeyframeUpload();
 
   const [picker, setPicker] = useState<Picker | null>(null);
+  const openPicker = (kind: PickerKind) =>
+    setPicker({ kind, clipId: selectActiveClip(useMorphStore.getState()).id });
   const closePicker = useCallback(() => setPicker(null), []);
+  const clipId = useMorphStore((s) => selectActiveClip(s).id);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const keyframeDreamUuids = useMorphStore(
     useShallow((s) =>
-      s.keyframes.flatMap(({ dreamUuid }) => (dreamUuid ? [dreamUuid] : [])),
+      selectActiveClip(s).keyframes.flatMap(({ dreamUuid }) =>
+        dreamUuid ? [dreamUuid] : [],
+      ),
     ),
   );
   const existingDreamUuids = useMemo(
@@ -79,27 +97,29 @@ export function MorphApp() {
   return (
     <MorphFrame $dragOver={isDragOver} {...dropHandlers}>
       <EditLock>
-        <MorphKeyframeStrip onRemix={() => setPicker("generate")}>
+        <MorphClipList />
+        <MorphKeyframeStrip key={clipId} onRemix={() => openPicker("generate")}>
           <AddButton
             type="button"
             onClick={() => fileInputRef.current?.click()}
           >
             <AddButtonPlus>+</AddButtonPlus> Upload
           </AddButton>
-          <AddButton type="button" onClick={() => setPicker("generate")}>
+          <AddButton type="button" onClick={() => openPicker("generate")}>
             <AddButtonPlus>+</AddButtonPlus> Generate
           </AddButton>
-          <AddButton type="button" onClick={() => setPicker("playlist")}>
+          <AddButton type="button" onClick={() => openPicker("playlist")}>
             <AddButtonPlus>+</AddButtonPlus> From Playlist
           </AddButton>
-          <AddButton type="button" onClick={() => setPicker("library")}>
+          <AddButton type="button" onClick={() => openPicker("library")}>
             <AddButtonPlus>+</AddButtonPlus> My Images
           </AddButton>
         </MorphKeyframeStrip>
         <MorphSettingsPanel />
       </EditLock>
 
-      <MorphTakes />
+      <MorphTakes key={clipId} />
+      <MorphClipHistory />
 
       <input
         ref={fileInputRef}
@@ -110,24 +130,24 @@ export function MorphApp() {
         onChange={handleFileInput}
       />
 
-      {picker === "generate" ? (
+      {picker?.kind === "generate" ? (
         <GenerateReferenceFramesModal
           onClose={closePicker}
-          onCreated={addGeneratedKeyframe}
+          onCreated={(dream) => addGeneratedKeyframe(dream, picker.clipId)}
         />
       ) : null}
-      {picker === "playlist" ? (
+      {picker?.kind === "playlist" ? (
         <AddReferenceFramesFromPlaylistModal
           onClose={closePicker}
           existingDreamUuids={existingDreamUuids}
-          onAdd={addDreamsAsKeyframes}
+          onAdd={(dreams) => addDreamsAsKeyframes(dreams, picker.clipId)}
         />
       ) : null}
-      {picker === "library" ? (
+      {picker?.kind === "library" ? (
         <SelectImageDreamModal
           onClose={closePicker}
           existingDreamUuids={existingDreamUuids}
-          onAdd={addDreamsAsKeyframes}
+          onAdd={(dreams) => addDreamsAsKeyframes(dreams, picker.clipId)}
         />
       ) : null}
     </MorphFrame>

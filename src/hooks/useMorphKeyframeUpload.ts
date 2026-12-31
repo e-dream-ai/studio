@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import Bugsnag from "@bugsnag/js";
 import { toast } from "react-toastify";
 import { v4 as uuidv4 } from "uuid";
-import { useMorphStore } from "@/stores/morph.store";
+import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import { useUploadImageDream } from "@infinidream/shared/api/dream/mutation/useUploadImageDream";
 import type { Dream } from "@infinidream/shared/types/dream.types";
 import { MORPH_MAX_KEYFRAMES } from "@/constants/morph-options";
@@ -12,8 +12,19 @@ import type { GeneratedFrameDream } from "../components/generate-reference-frame
 const FAILED_UPLOAD_LINGER_MS = 6000;
 const LIMIT_TOAST_ID = "morph-keyframe-limit";
 
-const takeFreeSlots = <Item>(items: readonly Item[]): Item[] => {
-  const free = MORPH_MAX_KEYFRAMES - useMorphStore.getState().keyframes.length;
+type ClipId = string | null | undefined;
+
+const keyframesOf = (clipId: ClipId) => {
+  const s = useMorphStore.getState();
+  return (s.clips.find((clip) => clip.id === clipId) ?? selectActiveClip(s))
+    .keyframes;
+};
+
+const takeFreeSlots = <Item>(
+  items: readonly Item[],
+  clipId?: ClipId,
+): Item[] => {
+  const free = MORPH_MAX_KEYFRAMES - keyframesOf(clipId).length;
   if (items.length > free) {
     toast.info(`A morph takes up to ${MORPH_MAX_KEYFRAMES} images.`, {
       toastId: LIMIT_TOAST_ID,
@@ -22,25 +33,32 @@ const takeFreeSlots = <Item>(items: readonly Item[]): Item[] => {
   return items.slice(0, Math.max(free, 0));
 };
 
-export const addDreamsAsKeyframes = (dreams: readonly Dream[]) => {
-  const { keyframes, addKeyframes } = useMorphStore.getState();
-  const present = new Set(keyframes.map((keyframe) => keyframe.dreamUuid));
-  addKeyframes(
-    takeFreeSlots(dreams.filter((dream) => !present.has(dream.uuid))).map(
-      (dream) => ({
-        id: uuidv4(),
-        dreamUuid: dream.uuid,
-        imageUrl: dreamImageUrl(dream),
-        name: dream.name,
-        prompt: "",
-      }),
-    ),
+export const addDreamsAsKeyframes = (
+  dreams: readonly Dream[],
+  clipId?: ClipId,
+) => {
+  const present = new Set(
+    keyframesOf(clipId).map((keyframe) => keyframe.dreamUuid),
+  );
+  const fresh = dreams.filter((dream) => !present.has(dream.uuid));
+  useMorphStore.getState().addKeyframes(
+    takeFreeSlots(fresh, clipId).map((dream) => ({
+      id: uuidv4(),
+      dreamUuid: dream.uuid,
+      imageUrl: dreamImageUrl(dream),
+      name: dream.name,
+      prompt: "",
+    })),
+    clipId,
   );
 };
 
-export const addGeneratedKeyframe = (dream: GeneratedFrameDream) =>
+export const addGeneratedKeyframe = (
+  dream: GeneratedFrameDream,
+  clipId?: ClipId,
+) =>
   useMorphStore.getState().addKeyframes(
-    takeFreeSlots([dream]).map(({ uuid, name }) => ({
+    takeFreeSlots([dream], clipId).map(({ uuid, name }) => ({
       id: uuidv4(),
       dreamUuid: uuid,
       imageUrl: "",
@@ -49,6 +67,7 @@ export const addGeneratedKeyframe = (dream: GeneratedFrameDream) =>
       uploadStatus: "uploading",
       uploadProgress: 0,
     })),
+    clipId,
   );
 
 export function useMorphKeyframeUpload() {

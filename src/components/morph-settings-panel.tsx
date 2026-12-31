@@ -1,5 +1,5 @@
-import { useId } from "react";
-import { useMorphStore } from "@/stores/morph.store";
+import { useId, useMemo } from "react";
+import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import {
   MORPH_LENGTHS,
   MORPH_MOTION_RANGE,
@@ -11,7 +11,11 @@ import { RANDOM_SEED } from "@/constants/seed-options";
 import { parseSize } from "@/constants/size-options";
 import { useMorphGeneration } from "../hooks/useMorphGeneration";
 import { useSeedInput } from "../hooks/useSeedInput";
-import { isMorphReady, secondsPerTransition } from "../utils/morph-params";
+import {
+  isMorphReady,
+  morphClipsToRender,
+  secondsPerTransition,
+} from "../utils/morph-params";
 import {
   DeforumPanel,
   Section,
@@ -42,6 +46,7 @@ import {
   RenderBar,
   RenderSummary,
   SettingsFooter,
+  RenderAllButton,
   SettingsGrid,
   Toggle,
   ToggleHint,
@@ -53,7 +58,10 @@ const setSettings = (patch: Partial<MorphSettings>) =>
   useMorphStore.getState().setSettings(patch);
 
 function SizeField() {
-  const size = useMorphStore((s) => `${s.settings.width}x${s.settings.height}`);
+  const size = useMorphStore((s) => {
+    const { width, height } = selectActiveClip(s).settings;
+    return `${width}x${height}`;
+  });
   return (
     <FieldGroup>
       <FieldLabel>Size</FieldLabel>
@@ -71,7 +79,7 @@ function SizeField() {
 
 function LengthField() {
   const id = useId();
-  const length = useMorphStore((s) => s.settings.length);
+  const length = useMorphStore((s) => selectActiveClip(s).settings.length);
   return (
     <FieldGroup>
       <FieldLabel htmlFor={id}>Frames per transition</FieldLabel>
@@ -95,7 +103,9 @@ function LengthField() {
 
 function MotionStrengthField() {
   const id = useId();
-  const motionStrength = useMorphStore((s) => s.settings.motionStrength);
+  const motionStrength = useMorphStore(
+    (s) => selectActiveClip(s).settings.motionStrength,
+  );
   const { min, max, step } = MORPH_MOTION_RANGE;
   return (
     <MotionField>
@@ -128,7 +138,7 @@ function MotionStrengthField() {
 
 function SeedField() {
   const id = useId();
-  const seed = useMorphStore((s) => s.settings.seed);
+  const seed = useMorphStore((s) => selectActiveClip(s).settings.seed);
   const seedInput = useSeedInput(seed, (next) => setSettings({ seed: next }));
   return (
     <FieldGroup>
@@ -155,7 +165,7 @@ interface ToggleFieldProps {
 }
 
 function ToggleField({ field, label, hint }: ToggleFieldProps) {
-  const checked = useMorphStore((s) => s.settings[field]);
+  const checked = useMorphStore((s) => selectActiveClip(s).settings[field]);
   return (
     <Toggle>
       <input
@@ -194,21 +204,35 @@ function AdvancedSettings() {
 
 function MorphRenderBar() {
   const { render, isSubmitting } = useMorphGeneration();
-  const ready = useMorphStore((s) => isMorphReady(s.keyframes));
+  const clips = useMorphStore((s) => s.clips);
+  const active = useMorphStore(selectActiveClip);
+  const ready = isMorphReady(active.keyframes);
   const disabled = isSubmitting || !ready;
+  const pending = useMemo(() => morphClipsToRender(clips), [clips]);
 
   return (
     <RenderBar>
       {ready ? (
         <RenderSummary>
-          Each render adds a new take to the playlist when it finishes.
+          The newest finished take goes in the playlist, unless you pick
+          another.
         </RenderSummary>
+      ) : null}
+      {clips.length > 1 ? (
+        <RenderAllButton
+          type="button"
+          disabled={isSubmitting || pending.length === 0}
+          title="Render every dream that is new or edited since its last render"
+          onClick={() => void render(pending)}
+        >
+          Render all ({pending.length})
+        </RenderAllButton>
       ) : null}
       <GenerateButton
         type="button"
         $disabled={disabled}
         disabled={disabled}
-        onClick={() => render()}
+        onClick={() => void render([active])}
       >
         {isSubmitting ? "Starting" : "Render"}
       </GenerateButton>
