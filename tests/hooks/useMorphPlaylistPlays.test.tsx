@@ -26,7 +26,7 @@ let failUpdate: boolean;
 const show = () => {
   const { getByRole } = render(<MorphPlaysField />, createWrapper());
   const input = getByRole("textbox", {
-    name: "Times to play each dream",
+    name: "Times to play looping dreams",
   }) as HTMLInputElement;
   const enter = (value: string) => {
     fireEvent.change(input, { target: { value } });
