@@ -23,6 +23,7 @@ import {
   addGeneratedKeyframe,
   useMorphKeyframeUpload,
 } from "../hooks/useMorphKeyframeUpload";
+import { useMorphLoopKeyframes } from "../hooks/useMorphLoopKeyframes";
 import { useMorphPlaylistSync } from "../hooks/useMorphPlaylistSync";
 import { useStudioEditLock } from "../hooks/useStudioEditLock";
 import { AddReferenceFramesFromPlaylistModal } from "./add-reference-frames-from-playlist-modal";
@@ -57,6 +58,7 @@ export function MorphApp() {
   const { locked } = useStudioEditLock();
   useMorphJobProgress();
   useMorphPlaylistSync(!locked);
+  useMorphLoopKeyframes(!locked);
   useGeneratedFrameSync(generatedKeyframes);
   const uploadFiles = useMorphKeyframeUpload();
 

@@ -64,6 +64,8 @@ export interface MorphTake {
   createdAt: number;
   keyframes: MorphTakeKeyframe[];
   settings: MorphSettings;
+  /** Its dream has the keyframes that tell players it is a loop. */
+  loopMarked?: boolean;
 }
 
 /** One dream of the project: its images and settings, and the renders of it. */
