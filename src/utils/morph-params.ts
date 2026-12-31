@@ -152,6 +152,14 @@ export const morphPlaylistDreams = (clips: readonly MorphClip[]): string[] => [
   ...new Set(clips.flatMap(clipPlaylistDreams)),
 ];
 
+/** Looping takes whose dreams don't say so yet, by dream. */
+export const unmarkedMorphLoops = (clips: readonly MorphClip[]): string[] =>
+  clips.flatMap(({ takes }) =>
+    takes.flatMap(({ dreamUuid, settings, status, loopMarked }) =>
+      settings.loop && !loopMarked && status !== "failed" ? [dreamUuid] : [],
+    ),
+  );
+
 /**
  * Names for clips, in order: their preset or first words, numbered when an
  * earlier clip has the same name. Without a prompt, the place in the list.

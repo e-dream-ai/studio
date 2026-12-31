@@ -53,6 +53,7 @@ type MorphStoreState = {
     status: MorphTakeStatus,
     progress?: number,
   ) => void;
+  markTakeLoop: (dreamUuid: string) => void;
   removeTake: (dreamUuid: string) => void;
   /** Load a take's images and settings back into its clip. */
   restoreTake: (dreamUuid: string) => void;
@@ -400,6 +401,16 @@ export const useMorphStore = create<MorphStoreState>()((set) => ({
           ),
         }),
       ),
+    ),
+
+  markTakeLoop: (dreamUuid) =>
+    set((s) =>
+      mapClips(s, hasTake(dreamUuid), (clip) => ({
+        ...clip,
+        takes: clip.takes.map((take) =>
+          take.dreamUuid === dreamUuid ? { ...take, loopMarked: true } : take,
+        ),
+      })),
     ),
 
   removeTake: (dreamUuid) =>
