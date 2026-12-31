@@ -8,10 +8,12 @@ import {
   type DeforumProjectState,
 } from "@/stores/deforum.store";
 import {
+  hasMorphContent,
   selectMorphProject,
   useMorphStore,
   type MorphProjectState,
 } from "@/stores/morph.store";
+import { morphPlaylistDreams } from "./morph-params";
 import type { StudioMode } from "@infinidream/shared/types/flow.types";
 import type { EditorProjectState } from "@infinidream/shared/types/editor-project.types";
 import {
@@ -149,16 +151,18 @@ const morphAdapter: EditorAdapter = {
   reset: () => useMorphStore.getState().resetMorph(),
   subscribe: (listener) => useMorphStore.subscribe(listener),
   thumbnailDreamUuid: () => {
-    const { takes, keyframes } = useMorphStore.getState();
+    const { clips } = useMorphStore.getState();
     return (
-      takes.find((take) => take.status === "processed")?.dreamUuid ??
-      keyframes.find((keyframe) => keyframe.dreamUuid)?.dreamUuid ??
+      morphPlaylistDreams(clips)[0] ??
+      clips
+        .flatMap((clip) => clip.keyframes)
+        .find((keyframe) => keyframe.dreamUuid)?.dreamUuid ??
       null
     );
   },
   isEmpty: () => {
-    const { keyframes, takes } = useMorphStore.getState();
-    return keyframes.length === 0 && takes.length === 0;
+    const { clips, removedClips } = useMorphStore.getState();
+    return !clips.some(hasMorphContent) && removedClips.length === 0;
   },
 };
 

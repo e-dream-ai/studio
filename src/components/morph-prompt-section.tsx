@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ArrowRight, Repeat } from "lucide-react";
-import { useMorphStore } from "@/stores/morph.store";
+import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import {
   MORPH_MAX_PROMPT_LENGTH,
   type MorphKeyframe,
@@ -8,6 +8,11 @@ import {
 } from "@/constants/morph-options";
 import { useMorphKeyframeImage } from "../hooks/useMorphKeyframeImage";
 import { morphTransitions, type MorphTransition } from "../utils/morph-params";
+import {
+  MORPH_PRESET_GROUPS,
+  morphPresetName,
+  morphPresetPrompt,
+} from "../utils/morph-presets";
 import { ROW_THUMB } from "../utils/sized-image";
 import {
   PromptList,
@@ -18,6 +23,7 @@ import {
 import { FieldHint, PromptTextarea } from "./transition-settings-panel.styled";
 import {
   PairThumb,
+  PresetSelect,
   PromptHeader,
   PromptPair,
   PromptRow,
@@ -28,6 +34,42 @@ const PROMPT_MODES: readonly { mode: MorphPromptMode; label: string }[] = [
   { mode: "shared", label: "One prompt" },
   { mode: "perTransition", label: "One per transition" },
 ];
+
+/**
+ * Fills the prompt from a ready-made one. It shows the preset the prompt still
+ * matches, or Custom once it has been edited; nothing else is stored.
+ */
+function PresetPicker({
+  label,
+  prompt,
+  onPick,
+}: {
+  label: string;
+  prompt: string;
+  onPick: (prompt: string) => void;
+}) {
+  return (
+    <PresetSelect
+      aria-label={label}
+      value={morphPresetName(prompt)}
+      onChange={(event) => {
+        const picked = morphPresetPrompt(event.target.value);
+        if (picked) onPick(picked);
+      }}
+    >
+      <option value="">{prompt.trim() ? "Custom" : "Presets"}</option>
+      {MORPH_PRESET_GROUPS.map((group) => (
+        <optgroup key={group.id} label={group.label}>
+          {group.presets.map(({ name }) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </PresetSelect>
+  );
+}
 
 function PairImage({
   keyframe,
@@ -56,6 +98,8 @@ function TransitionPrompt({
   closesLoop,
 }: MorphTransition) {
   const label = `Image ${fromIndex + 1} to image ${toIndex + 1}`;
+  const setPrompt = (prompt: string) =>
+    useMorphStore.getState().updateKeyframe(from.id, { prompt });
   return (
     <PromptRow>
       <PromptPair title={closesLoop ? `${label}, closing the loop` : label}>
@@ -72,19 +116,20 @@ function TransitionPrompt({
         placeholder={label}
         maxLength={MORPH_MAX_PROMPT_LENGTH}
         value={from.prompt}
-        onChange={(event) =>
-          useMorphStore
-            .getState()
-            .updateKeyframe(from.id, { prompt: event.target.value })
-        }
+        onChange={(event) => setPrompt(event.target.value)}
+      />
+      <PresetPicker
+        label={`Preset, ${label.toLowerCase()}`}
+        prompt={from.prompt}
+        onPick={setPrompt}
       />
     </PromptRow>
   );
 }
 
 function TransitionPrompts() {
-  const keyframes = useMorphStore((s) => s.keyframes);
-  const loop = useMorphStore((s) => s.settings.loop);
+  const keyframes = useMorphStore((s) => selectActiveClip(s).keyframes);
+  const loop = useMorphStore((s) => selectActiveClip(s).settings.loop);
   const transitions = useMemo(
     () => morphTransitions(keyframes, loop),
     [keyframes, loop],
@@ -103,7 +148,7 @@ function TransitionPrompts() {
 }
 
 function SharedPrompt() {
-  const prompt = useMorphStore((s) => s.settings.prompt);
+  const prompt = useMorphStore((s) => selectActiveClip(s).settings.prompt);
   return (
     <PromptTextarea
       aria-label="Prompt for every transition"
@@ -118,7 +163,10 @@ function SharedPrompt() {
 }
 
 export function MorphPromptSection() {
-  const promptMode = useMorphStore((s) => s.settings.promptMode);
+  const prompt = useMorphStore((s) => selectActiveClip(s).settings.prompt);
+  const promptMode = useMorphStore(
+    (s) => selectActiveClip(s).settings.promptMode,
+  );
 
   return (
     <section>
@@ -139,6 +187,15 @@ export function MorphPromptSection() {
             </SegmentButton>
           ))}
         </SegmentedControl>
+        {promptMode === "shared" ? (
+          <PresetPicker
+            label="Preset for every transition"
+            prompt={prompt}
+            onPick={(next) =>
+              useMorphStore.getState().setSettings({ prompt: next })
+            }
+          />
+        ) : null}
       </PromptHeader>
       {promptMode === "shared" ? <SharedPrompt /> : <TransitionPrompts />}
       <FieldHint>Leave blank to use the images alone.</FieldHint>

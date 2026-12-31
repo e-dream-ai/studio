@@ -17,7 +17,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { DreamCardProgress } from "@infinidream/shared/components/dream-progress/dream-progress";
 import { AlertTriangle, ArrowRight, Repeat, X } from "lucide-react";
-import { useMorphStore } from "@/stores/morph.store";
+import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import {
   MORPH_MAX_KEYFRAMES,
   type MorphKeyframe,
@@ -196,9 +196,12 @@ export function MorphKeyframeStrip({
   children: ReactNode;
   onRemix: () => void;
 }) {
-  const keyframes = useMorphStore((s) => s.keyframes);
-  const loop = useMorphStore((s) => s.settings.loop);
-  const ratio = useMorphStore((s) => s.settings.width / s.settings.height);
+  const keyframes = useMorphStore((s) => selectActiveClip(s).keyframes);
+  const loop = useMorphStore((s) => selectActiveClip(s).settings.loop);
+  const ratio = useMorphStore((s) => {
+    const { width, height } = selectActiveClip(s).settings;
+    return width / height;
+  });
 
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -228,8 +231,7 @@ export function MorphKeyframeStrip({
 
       {keyframes.length === 0 ? (
         <MorphEmpty>
-          Add 2 to {MORPH_MAX_KEYFRAMES} images to morph into one video with
-          sound.
+          Add 2 to {MORPH_MAX_KEYFRAMES} images to morph into one video.
         </MorphEmpty>
       ) : (
         <>

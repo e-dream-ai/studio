@@ -12,6 +12,7 @@ import {
   Section,
   SectionHeader,
   SegmentedControl,
+  SmallButton,
   TextInput,
 } from "./deforum-app.styled";
 import {
@@ -42,6 +43,7 @@ import {
   FieldLabel,
   PanelSubtitle,
   PromptTextarea,
+  Select,
 } from "./transition-settings-panel.styled";
 
 export const MorphFrame = styled(StudioFrame)`
@@ -76,6 +78,11 @@ export const MorphFrame = styled(StudioFrame)`
       transition: none !important;
     }
   }
+`;
+
+/** The dreams row, ruled off from the editor of the one that is open. */
+export const DreamsSection = styled.section`
+  border-bottom: 1px solid ${FLOW.border};
 `;
 
 export const KeyframeSection = styled(StripSection)`
@@ -279,6 +286,12 @@ export const RenderBar = styled.div`
   }
 `;
 
+export const RenderAllButton = styled(SmallButton)`
+  flex-shrink: 0;
+  min-height: 32px;
+  padding-inline: 14px;
+`;
+
 export const RenderSummary = styled(PanelSubtitle)`
   line-height: 1.5;
   text-wrap: balance;
@@ -302,14 +315,29 @@ export const PromptHeader = styled(SectionHeader)`
   }
 `;
 
+export const PresetSelect = styled(Select)`
+  max-width: 220px;
+
+  @media (max-width: 480px) {
+    max-width: none;
+    width: 100%;
+    min-height: 40px;
+  }
+`;
+
 export const PromptRow = styled.div`
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
 
   @media (max-width: 480px) {
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 8px;
+
+    & > select {
+      grid-column: 1 / -1;
+    }
   }
 
   @media (max-width: 360px) {
@@ -577,6 +605,8 @@ export const TakeMeta = styled(ClipMeta)`
 
 export const TakeActions = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 12px;
 

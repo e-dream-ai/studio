@@ -3,11 +3,13 @@ import {
   MORPH_FPS,
   MORPH_MAX_KEYFRAMES,
   MORPH_MIN_KEYFRAMES,
+  type MorphClip,
   type MorphKeyframe,
   type MorphSettings,
   type MorphTake,
   type MorphTakeKeyframe,
 } from "@/constants/morph-options";
+import { nameFromMorphPrompt } from "./morph-presets";
 
 export interface MorphTransition {
   from: MorphKeyframe;
@@ -100,14 +102,70 @@ export const toTakeKeyframes = (
     prompt,
   }));
 
-export const morphPlaylistDreams = (takes: readonly MorphTake[]): string[] => [
-  ...new Set(
-    takes
-      .filter((take) => take.status === "processed")
-      .sort((a, b) => a.createdAt - b.createdAt)
-      .map((take) => take.dreamUuid),
-  ),
+const algoKey = ({
+  keyframes,
+  settings,
+}: Pick<MorphClip, "keyframes" | "settings">) =>
+  JSON.stringify(buildMorphAlgoParams(keyframes, settings));
+
+/** Whether the clip was never rendered as it is now, or that render failed. */
+export const isMorphClipBehind = (clip: MorphClip): boolean => {
+  const newest = clip.takes[0];
+  return (
+    !newest || newest.status === "failed" || algoKey(newest) !== algoKey(clip)
+  );
+};
+
+/** The clips "Render all" starts: ready, and new or edited. */
+export const morphClipsToRender = (clips: readonly MorphClip[]): MorphClip[] =>
+  clips.filter(
+    (clip) => isMorphReady(clip.keyframes) && isMorphClipBehind(clip),
+  );
+
+/** The clip's take for the playlist: the picked one, until a newer one is done. */
+export const chosenMorphTake = ({
+  takes,
+  picked,
+}: MorphClip): MorphTake | undefined => {
+  const finished = takes
+    .filter((take) => take.status === "processed")
+    .sort((a, b) => b.createdAt - a.createdAt);
+  const newest = finished[0];
+  if (!picked || !newest || newest.createdAt > picked.at) return newest;
+  return finished.find((take) => take.dreamUuid === picked.dreamUuid) ?? newest;
+};
+
+export const clipPlaylistDreams = (clip: MorphClip): string[] => {
+  const chosen = chosenMorphTake(clip)?.dreamUuid;
+  const kept = new Set(clip.keptTakes);
+  return clip.takes
+    .filter(
+      ({ status, dreamUuid }) =>
+        status === "processed" && (dreamUuid === chosen || kept.has(dreamUuid)),
+    )
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .map((take) => take.dreamUuid);
+};
+
+/** The dreams the playlist should hold, in clip order. */
+export const morphPlaylistDreams = (clips: readonly MorphClip[]): string[] => [
+  ...new Set(clips.flatMap(clipPlaylistDreams)),
 ];
+
+/**
+ * Names for clips, in order: their preset or first words, numbered when an
+ * earlier clip has the same name. Without a prompt, the place in the list.
+ */
+export const morphClipNames = (clips: readonly MorphClip[]): string[] => {
+  const used = new Set<string>();
+  return clips.map(({ keyframes, settings }, index) => {
+    const base = nameFromMorphPrompt(firstMorphPromptOf(keyframes, settings));
+    let name = base || `Dream ${index + 1}`;
+    for (let n = 2; base && used.has(name); n++) name = `${base} ${n}`;
+    used.add(name);
+    return name;
+  });
+};
 
 export const secondsPerTransition = (length: number): string =>
   (length / MORPH_FPS).toFixed(1);

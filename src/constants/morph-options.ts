@@ -66,6 +66,26 @@ export interface MorphTake {
   settings: MorphSettings;
 }
 
+/** One dream of the project: its images and settings, and the renders of it. */
+export interface MorphClip {
+  id: string;
+  keyframes: MorphKeyframe[];
+  settings: MorphSettings;
+  /** Newest first. */
+  takes: MorphTake[];
+  /** The take chosen for the playlist. A take rendered after `at` replaces it. */
+  picked?: { dreamUuid: string; at: number };
+  /** Takes that stay in the playlist from when every take went in. */
+  keptTakes?: string[];
+}
+
+export interface RemovedMorphClip {
+  clip: MorphClip;
+  /** Where it was in the list. */
+  index: number;
+  removedAt: number;
+}
+
 export const DEFAULT_MORPH_SETTINGS: MorphSettings = {
   promptMode: "shared",
   prompt: "",

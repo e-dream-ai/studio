@@ -1,4 +1,4 @@
-import { useMorphStore } from "@/stores/morph.store";
+import { selectActiveClip, useMorphStore } from "@/stores/morph.store";
 import type { MorphKeyframe } from "@/constants/morph-options";
 import { stepLightboxIndex } from "@infinidream/shared/utils/lightbox.util";
 import { useMorphKeyframeImage } from "../hooks/useMorphKeyframeImage";
@@ -21,7 +21,7 @@ export function MorphKeyframeLightbox({
   onOpenChange,
   onRemix,
 }: MorphKeyframeLightboxProps) {
-  const keyframes = useMorphStore((s) => s.keyframes);
+  const keyframes = useMorphStore((s) => selectActiveClip(s).keyframes);
   const index = keyframes.findIndex((keyframe) => keyframe.id === openId);
   const keyframe = keyframes[index];
   if (!keyframe) return null;
