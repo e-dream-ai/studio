@@ -1,5 +1,5 @@
 import Bugsnag from "@bugsnag/js";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createPlaylistRequest } from "@infinidream/shared/api/playlist/mutation/useCreatePlaylist";
 import { runPlaylistRequest } from "@infinidream/shared/api/playlist/mutation/useRunPlaylist";
 import {
@@ -11,6 +11,7 @@ import type {
   UpscaleFactor,
 } from "../constants/enhance-factor-options";
 import { buildEnhancePlaylistPrompt } from "../utils/enhance-playlist-prompt";
+import { fetchPlaybackSettings } from "../utils/playlist-playback-settings";
 
 export const CREATE_ENHANCE_PLAYLIST_MUTATION_KEY = "createEnhancePlaylist";
 
@@ -28,13 +29,19 @@ export type CreatedEnhancePlaylist = {
 
 /** A run failure preserves the created playlist so it can be started again. */
 export const useCreateEnhancePlaylist = () => {
+  const queryClient = useQueryClient();
   const addPlaylistToCache = useAddPlaylistToCache();
 
   return useMutation<CreatedEnhancePlaylist, Error, CreateEnhancePlaylistArgs>({
     mutationKey: [CREATE_ENHANCE_PLAYLIST_MUTATION_KEY],
     mutationFn: async ({ name, ...factors }) => {
+      const playbackSettings = await fetchPlaybackSettings(
+        queryClient,
+        factors.sourcePlaylistUuid,
+      );
       const created = await createPlaylistRequest({
         name,
+        ...playbackSettings,
         prompt: buildEnhancePlaylistPrompt(factors),
       });
 
