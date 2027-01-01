@@ -39,6 +39,10 @@ import {
   defaultUpscaleFactor,
   describeEnhanceResult,
 } from "../utils/enhance-media";
+import {
+  fetchPlaybackSettings,
+  playbackSettingsDiffer,
+} from "../utils/playlist-playback-settings";
 import { formatEnhanceRunSummary } from "@infinidream/shared/utils/enhance-run-summary";
 import { useStudioEditLock } from "../hooks/useStudioEditLock";
 import {
@@ -84,6 +88,7 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
   );
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [isRerunning, setIsRerunning] = useState(false);
   const pendingUpscaleDefault = useRef<string | null>(null);
 
   const selectedUuid = selected?.uuid ?? "";
@@ -129,10 +134,7 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
 
   const name = nameOverride ?? "";
   const isNoOp = isNoOpEnhance(upscaleFactor, interpolationFactor);
-  const isBusy =
-    createEnhancePlaylist.isPending ||
-    updatePlaylist.isPending ||
-    runPlaylist.isPending;
+  const isBusy = createEnhancePlaylist.isPending || isRerunning;
   const canRun = Boolean(selected) && !isNoOp && !isBusy;
   const canCreate = canRun && name.trim().length > 0;
 
@@ -149,8 +151,11 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
     refreshKey: progress?.failed,
   });
   const planned = preview.data;
+  // The preview only covers dreams, not the settings copied from the source.
+  const playbackChanged = playbackSettingsDiffer(source, output);
+  const onlyPlaybackChanged = playbackChanged && planned?.hasWork === false;
   // Unknown until the preview lands (or if it fails): leave the button usable.
-  const canRerun = canRun && (!planned || planned.hasWork);
+  const canRerun = canRun && (!planned || planned.hasWork || playbackChanged);
 
   const handleCreate = async () => {
     if (!canCreate) return;
@@ -188,11 +193,17 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
   const handleRerun = async () => {
     if (!canRerun || !playlist) return;
 
+    setIsRerunning(true);
     try {
+      const playbackSettings = await fetchPlaybackSettings(
+        queryClient,
+        selectedUuid,
+      );
       await updatePlaylist.mutateAsync({
         uuid: playlist.uuid,
         values: {
           name: playlist.name,
+          ...playbackSettings,
           prompt: buildEnhancePlaylistPrompt({
             sourcePlaylistUuid: selectedUuid,
             upscaleFactor,
@@ -203,11 +214,18 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
 
       const { data } = await runPlaylist.mutateAsync(playlist.uuid);
       const result = data?.result;
-      toast.success(
-        result
-          ? formatEnhanceRunSummary(t, result, "started", isRendering)
-          : "Enhance run started.",
-      );
+      if (!result) {
+        toast.success("Enhance run started.");
+      } else if (
+        !result.hasWork &&
+        playbackSettingsDiffer(playbackSettings, output)
+      ) {
+        toast.success("Loops and crossfade time updated from the source.");
+      } else {
+        toast.success(
+          formatEnhanceRunSummary(t, result, "started", isRendering),
+        );
+      }
 
       await Promise.all([
         queryClient.invalidateQueries({
@@ -220,6 +238,8 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
     } catch (err) {
       Bugsnag.notify(err as Error);
       toast.error("Failed to rerun the enhance playlist.");
+    } finally {
+      setIsRerunning(false);
     }
   };
 
@@ -326,7 +346,9 @@ export const EnhanceApp: React.FC<Props> = ({ playlist, onCreated }) => {
         {!isNoOp && !selectedUuid && <Hint>Pick a source playlist first.</Hint>}
         {!isNoOp && playlist && planned && (
           <Hint>
-            {formatEnhanceRunSummary(t, planned, "preview", isRendering)}
+            {onlyPlaybackChanged
+              ? "Running will update loops and crossfade time from the source."
+              : formatEnhanceRunSummary(t, planned, "preview", isRendering)}
           </Hint>
         )}
       </Footer>
